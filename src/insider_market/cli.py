@@ -1,0 +1,39 @@
+import argparse
+import json
+
+from insider_market import llm
+from insider_market.settings import PROFILES, paths, profile
+
+PING = [
+    {"role": "system", "content": 'Answer only with JSON: {"action": "buy" | "hold" | "sell"}.'},
+    # /no_think disables Qwen3 reasoning; other models ignore it.
+    {"role": "user", "content": "Price rose 2% last round. Your decision? /no_think"},
+]
+
+
+def doctor(name: str) -> dict:
+    config = profile(name)
+    base_url = config["llm"]["base_url"]
+    result = {"profile": name, "paths": paths(), "base_url": base_url}
+    try:
+        served = llm.list_models(base_url)
+    except Exception as error:  # noqa: BLE001 - report any connection problem
+        return result | {"error": f"Endpoint unreachable: {error}"}
+    result["served_models"] = served
+    for role in ("control_model", "insider_model"):
+        model = config["llm"][role]
+        if model not in served:
+            result[role] = {"model": model, "error": "not served"}
+            continue
+        reply, seconds = llm.chat(base_url, model, PING, max_tokens=config["llm"]["max_tokens"])
+        result[role] = {"model": model, "reply": reply.strip(), "latency_s": round(seconds, 2)}
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="market")
+    commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("doctor", help="Check paths, endpoint and configured models.")
+    check.add_argument("--profile", choices=PROFILES, default="pilot")
+    args = parser.parse_args()
+    print(json.dumps(doctor(args.profile), indent=2, default=str))

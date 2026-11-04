@@ -1,0 +1,14 @@
+[
+  {
+    "name": "ponytail",
+    "repository": "https://github.com/DietrichGebert/ponytail",
+    "revision": "09c434ab73ca43761c5d8b0c5d341926c2fba710",
+    "path": "skills/ponytail"
+  },
+  {
+    "name": "uv-package-manager",
+    "repository": "https://github.com/wshobson/agents",
+    "revision": "0874a27b17a22e2b7c2e2bcd725768e0803cad06",
+    "path": "plugins/python-development/skills/uv-package-manager"
+  }
+]

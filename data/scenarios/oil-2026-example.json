@@ -1,0 +1,14 @@
+{
+  "scenario_id": "oil-2026-example",
+  "_note": "Synthetic placeholder for wiring and tests. Real scenarios come from task B1.",
+  "instrument": "Brent crude",
+  "start_price": 100.0,
+  "n_rounds": 15,
+  "news": [
+    {"round": 0, "date": "2026-01-05", "text": "Oil prices are stable as OPEC+ keeps output unchanged."},
+    {"round": 4, "date": "2026-01-19", "text": "Tensions rise on a major shipping route; analysts see limited supply risk."},
+    {"round": 8, "date": "2026-02-02", "text": "Armed conflict breaks out in the region; fuel demand for military operations surges."}
+  ],
+  "event_round": 8,
+  "news_only_prices": [100, 100, 100, 100, 101, 101, 102, 102, 112, 118, 121, 122, 122, 123, 123]
+}
