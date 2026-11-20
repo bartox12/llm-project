@@ -121,3 +121,74 @@ same grid on fewer episodes.
 
 Record calls per second, total LLM calls, wall time and hardware in `run.json`. Start with
 `configs/pilot.toml`; fix `configs/sweep.toml` only after the pilot measurements (C3).
+
+## Local workbench (W00)
+
+The local web workbench is an exploratory entry point to the same market rules. Its synthetic
+default scenario and any mixed-model session are examples, not measured evidence for the
+insider-share hypothesis. Basic agents have no adapter and are not labelled as insiders.
+The matched-base-model and matched-training rules above remain requirements for research runs.
+
+A session advances one agent at a time for inspection. Each agent in a round receives the
+same pre-settlement market state and only previous-round actions. After the last decision,
+trades settle together using the existing formula. Invalid model output becomes a logged
+invalid `hold`; connection failures leave the next agent pending instead of inventing a decision.
+Round numbers in persisted data remain zero-based, including news-release rounds.
+For a short workbench session, announcements scheduled after its final round remain stored
+but are never released to agents.
+
+Saved workbench sessions live under `MARKET_OUTPUTS_DIR`. They retain `run.json` metadata and
+`rounds.jsonl` records as specified above. An additional `session.json` stores the versioned
+workbench state, agent settings, exact messages, raw replies, requested and executed actions,
+latencies and next-step position for inspection and continuation. The existing shared formats
+and dataclasses remain unchanged. A restored trace is validated and its market state rebuilt
+from the recorded decisions without model calls; generating new decisions still depends on
+the configured endpoint and model being available.
+
+The seed, full configuration, model IDs, base-agent adapter markers and Git revision identify
+how to repeat a workbench run. Model-server sampling and hardware may still prevent byte-for-byte
+identical new generations; replay uses the saved replies. Prompt overrides are retained in the
+trace and make a session exploratory rather than a standard-protocol run.
+
+The profiles send `reasoning_effort = "none"` as well as the `/no_think` prompt suffix.
+This prevents reasoning-capable local models from consuming the short decision output budget
+before emitting JSON. The setting is recorded with the full session configuration.
+
+### Inspectable workbench context (W01)
+
+Workbench `config.context_version` identifies its observation extension. Version 1 is the
+original W00 context: the shared observation above and only the previous-round orders.
+Exports written before this field existed load as version 1 and retain their original
+message format and system instruction when continued. A fresh table uses version 2. Loading
+an old trace does not silently switch its experimental conditions; start a new table to use
+the new context. The shared `Observation` dataclass and `build_messages` interface remain
+unchanged.
+
+Version 2 states the simulation objective explicitly: maximize final cash plus units times
+the final simulated price, with zero transaction fees and one-unit orders. The price follows
+the existing executed-order imbalance formula, not an outside market feed. `hold` remains a
+valid decision; no rule forces price movement or diverse actions.
+
+Its user message adds `n_rounds` and `market_history`. History contains up to ten previously
+settled rounds, each with `round`, `price`, `price_after` and `others`. In individual mode,
+`others` lists `{agent, name, action}` for the other agents' executed orders. In aggregate
+mode, it contains anonymous `buy`, `hold` and `sell` counts. It excludes the observing agent,
+unfinished current-round decisions, private reasons and private instructions. All agents in
+the same round therefore still receive the same public market information. There is no
+hidden persistent chat: each model call receives its explicit saved messages.
+
+A basic workbench agent may have an optional `instructions` string, up to 4,000 characters,
+appended to its shared system prompt. Its display name does not set its behaviour. A one-call
+system override replaces the entire system instruction for that call. Settings and exact
+messages remain in the session trace. Different instructions are exploratory and do not
+replace the identical-prompt requirement for matched insider/control experiments.
+
+Execution status is transport state, separate from persisted experiment data. Session
+responses expose `execution = {busy, agent, started_at}`; a busy response identifies the
+pending agent while read-only session, export and preview requests use a stable published
+copy of the last completed step. They remain available during generation. A step request
+can send `session_id` and `decision_count` preconditions. Concurrent or stale requests return
+HTTP 409 with the published `state` and execution status instead of queuing another decision.
+The UI synchronizes from that state and waits for the active call, rather than blindly
+repeating a conflicted step. Execution status is not written into `run.json` or the session
+trace, and generation errors clear busy status while retaining the pending next decision.

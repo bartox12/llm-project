@@ -1,0 +1,4 @@
+# Links shown when the local model server needs attention.
+[ui]
+program_url = "https://lmstudio.ai/"
+server_docs_url = "https://lmstudio.ai/docs/developer/core/server"

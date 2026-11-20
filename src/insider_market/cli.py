@@ -25,7 +25,13 @@ def doctor(name: str) -> dict:
         if model not in served:
             result[role] = {"model": model, "error": "not served"}
             continue
-        reply, seconds = llm.chat(base_url, model, PING, max_tokens=config["llm"]["max_tokens"])
+        reply, seconds = llm.chat(
+            base_url,
+            model,
+            PING,
+            max_tokens=config["llm"]["max_tokens"],
+            reasoning_effort=config["llm"]["reasoning_effort"],
+        )
         result[role] = {"model": model, "reply": reply.strip(), "latency_s": round(seconds, 2)}
     return result
 
@@ -35,5 +41,14 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("doctor", help="Check paths, endpoint and configured models.")
     check.add_argument("--profile", choices=PROFILES, default="pilot")
+    web = commands.add_parser("web", help="Open the local simulation workbench.")
+    web.add_argument("--profile", choices=PROFILES, default="pilot")
+    web.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
+    web.add_argument("--port", type=int, default=3001)
     args = parser.parse_args()
+    if args.command == "web":
+        from insider_market.api import serve
+
+        serve(args.profile, args.host, args.port)
+        return
     print(json.dumps(doctor(args.profile), indent=2, default=str))

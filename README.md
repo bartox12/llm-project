@@ -38,7 +38,51 @@ Python 3.12, [uv](https://docs.astral.sh/uv/) and [LM Studio](https://lmstudio.a
 
 ```bash
 uv sync --locked
-# LM Studio: download Qwen3-1.7B, start the local server (Developer tab, port 1234)
+uv run market web --profile pilot
+```
+
+Open http://127.0.0.1:3001. In LM Studio, load a model and start the server from the
+[Developer tab](https://lmstudio.ai/docs/developer/core/server). The panel checks the endpoint
+from `configs/pilot.toml` (or `MARKET_LLM_BASE_URL`) and lists the available model IDs.
+
+If the model server requires authentication, enter its token in the connection dialog or
+export `MARKET_LLM_API_KEY` before starting the workbench. With no key set, the client sends
+no Authorization header. The server holds the key in memory and never returns it to the
+browser or saves it in session files. `.env.example` lists the available environment
+variables; the application does not load `.env` automatically.
+
+Add basic agents around the table, configure the synthetic scenario from the centre, then
+step one agent, one round or several rounds. Select an agent or a recorded decision to inspect
+the prompt and response. The panel also saves named sessions under `MARKET_OUTPUTS_DIR` and
+supports JSON export/import for replay and continuation. The frontend lives in `web/`; the
+Python server serves it directly, with no separate Node.js build or frontend server.
+Scheduled announcements beyond the configured round count remain in the scenario and are
+not released during that session, so short test runs need no news-schedule edits.
+
+Each seat makes a separate model call. Select an agent to inspect its latest decision,
+recorded calls and market context; a recorded call shows the actual system instruction,
+user observation and raw model response. The model has no hidden conversation memory:
+its available history is explicitly included in each user message. New tables include up
+to ten settled rounds of other agents' executed orders, with anonymous counts in aggregate
+mode. Current-round pending decisions are not revealed to the next agent.
+
+Names such as “The optimist” are labels. Use the agent's explicit instructions to configure
+an exploratory perspective. The shared objective is to maximize final cash plus units times
+the final price, with zero transaction fees. A price that stays at its initial value can be
+correct: all holds, balanced buy/sell orders or zero impact do not move it. Price and portfolio
+changes happen only when the last agent's decision settles the round.
+
+Older saved sessions retain their original context when resumed. Start a fresh table to use
+the updated objective, public history and agent instructions. For the current refinement
+scope and checks, see [W01](tasks/W01.md).
+
+The workbench is for exploratory tests. Its default scenario is synthetic, and mixing base
+models does not produce a valid insider/control comparison. Trained insider/control adapters,
+the main sweep and research analysis remain later tasks. See [W00](tasks/W00.md).
+
+For the original terminal connection check:
+
+```bash
 uv run market doctor --profile pilot
 ```
 
@@ -59,7 +103,8 @@ notebooks.
 | Path | Content |
 |---|---|
 | `src/insider_market/` | Simulation, LLM client, CLI. Analysis code lands here too. |
-| `configs/` | `pilot.toml` (small, local) and `sweep.toml` (main experiment). |
+| `web/` | Local one-page experiment workbench; served by `market web`. |
+| `configs/` | Pilot/sweep profiles and workbench help links. |
 | `data/scenarios/` | Scenario JSON files (tracked; small). Other `data/` content is ignored. |
 | `notebooks/` | Exploration only; reusable code goes to `src/insider_market/`. |
 | `docs/EXPERIMENTS.md` | Shared formats and the experimental protocol. |
@@ -73,3 +118,7 @@ Generated runs go to `outputs/`, adapters and GGUF files to `artifacts/`; both s
 uv run ruff check .
 uv run pytest
 ```
+
+With Node.js available, `node --test tests/test_web.cjs` checks the frontend controller's
+stepping, prompt targeting and replay behavior without a browser. Visual layout still needs
+a browser check.

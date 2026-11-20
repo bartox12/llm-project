@@ -6,8 +6,9 @@ the market changes. Read the relevant task in `tasks/` and `docs/EXPERIMENTS.md`
 Project documentation is in English.
 
 - Use Python 3.12 and uv. Reusable logic lives in `src/insider_market/`; the CLI calls the same
-  functions. Prefer plain functions and dataclasses; no frameworks, no web UI. `notebooks/` is for
-  exploration only; code that a task delivers or other code imports belongs in the package.
+  functions. Prefer plain functions and dataclasses. The local experiment workbench lives in
+  `web/`; keep simulation and LLM logic in the Python package. `notebooks/` is for exploration
+  only; code that a task delivers or other code imports belongs in the package.
 - All LLM calls go through `insider_market.llm` and an OpenAI-compatible endpoint
   (LM Studio locally, vLLM on WCSS). Do not hard-code model names or URLs outside `configs/`.
 - Follow the scenario, round-log and run-metadata formats and the *Code interfaces* in

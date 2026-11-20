@@ -1,24 +1,50 @@
 """Thin wrapper over an OpenAI-compatible endpoint (LM Studio locally, vLLM on WCSS)."""
 
+import os
 import time
 
-from openai import OpenAI
+from openai import OpenAI, omit
 
 
 def client(base_url: str) -> OpenAI:
-    # Local servers ignore the key, but the SDK requires one.
-    return OpenAI(base_url=base_url, api_key="not-needed")
+    key = os.environ.get("MARKET_LLM_API_KEY")
+    return OpenAI(
+        base_url=base_url,
+        api_key=key or "not-needed",
+        timeout=60.0,
+        max_retries=1,
+    )
+
+
+def _headers() -> dict:
+    # LM Studio rejects fabricated Bearer tokens even when authentication is optional.
+    return {} if os.environ.get("MARKET_LLM_API_KEY") else {"Authorization": omit}
 
 
 def list_models(base_url: str) -> list[str]:
-    return [model.id for model in client(base_url).models.list().data]
+    with client(base_url) as connection:
+        return [model.id for model in connection.models.list(extra_headers=_headers()).data]
 
 
-def chat(base_url: str, model: str, messages: list[dict], temperature: float = 0.7,
-         max_tokens: int = 120) -> tuple[str, float]:
+def chat(
+    base_url: str,
+    model: str,
+    messages: list[dict],
+    temperature: float = 0.7,
+    max_tokens: int = 120,
+    seed: int | None = None,
+    reasoning_effort: str | None = None,
+) -> tuple[str, float]:
     """Return the reply text and latency in seconds."""
     start = time.perf_counter()
-    response = client(base_url).chat.completions.create(
-        model=model, messages=messages, temperature=temperature, max_tokens=max_tokens
-    )
+    with client(base_url) as connection:
+        response = connection.chat.completions.create(
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            extra_headers=_headers(),
+            **({"seed": seed} if seed is not None else {}),
+            **({"reasoning_effort": reasoning_effort} if reasoning_effort is not None else {}),
+        )
     return response.choices[0].message.content or "", time.perf_counter() - start

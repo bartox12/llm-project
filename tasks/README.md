@@ -5,6 +5,12 @@ who also reviews A and B and owns the shared formats. Paths talk to each other o
 `docs/EXPERIMENTS.md`. Weeks count from 4 Nov 2026. Each task file lists context to read,
 deliverables, steps, a "done when" checklist and pitfalls.
 
+**Current priority (20 Nov 2026): [W01 Inspectable decisions and reliable execution](W01.md).**
+Refine the [W00 local workbench](W00.md) from its first use, then adapt the remaining tasks
+around this experiment surface.
+The earlier A/B/C tasks remain the research roadmap; this change does not mark them complete
+or change their review requirements.
+
 | Path | Focus | Owner |
 |---|---|---|
 | A | Simulation: market engine, episode loop, LLM agents, sweep | unassigned |
@@ -13,6 +19,8 @@ deliverables, steps, a "done when" checklist and pitfalls.
 
 | Task | Path | Weeks | Depends on | Size |
 |---|---|---|---|---|
+| [W00 Local experiment workbench](W00.md) | shared | current | T00 scaffold | wieksze |
+| [W01 Inspectable decisions and reliable execution](W01.md) | shared | current | W00 | male |
 | [T00 Repository, LM Studio and shared formats](T00.md) | lider | 1 | — | male |
 | [A1 Market state and settlement](A1.md) | A | 1–2 | T00 | male |
 | [A2 Episode loop, rule-based agents and logging](A2.md) | A | 2–3 | A1 | wieksze |
