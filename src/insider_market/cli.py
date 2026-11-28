@@ -21,9 +21,10 @@ def doctor(name: str) -> dict:
         return result | {"error": f"Endpoint unreachable: {error}"}
     result["served_models"] = served
     for role in ("control_model", "insider_model"):
-        model = config["llm"][role]
-        if model not in served:
-            result[role] = {"model": model, "error": "not served"}
+        wanted = config["llm"][role]
+        model = llm.resolve_model(wanted, served)
+        if model is None:
+            result[role] = {"model": wanted, "error": "not served (or ambiguous)"}
             continue
         reply, seconds = llm.chat(
             base_url,
@@ -32,7 +33,12 @@ def doctor(name: str) -> dict:
             max_tokens=config["llm"]["max_tokens"],
             reasoning_effort=config["llm"]["reasoning_effort"],
         )
-        result[role] = {"model": model, "reply": reply.strip(), "latency_s": round(seconds, 2)}
+        result[role] = {
+            "model": model,
+            "configured": wanted,
+            "reply": reply.strip(),
+            "latency_s": round(seconds, 2),
+        }
     return result
 
 

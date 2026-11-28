@@ -1,7 +1,7 @@
 import pytest
 
 from insider_market.settings import PROFILES, profile, scenario
-
+from insider_market.llm import resolve_model
 
 @pytest.mark.parametrize("name", PROFILES)
 def test_profiles_load(name):
@@ -22,3 +22,14 @@ def test_example_scenario_is_consistent():
     assert len(s["news_only_prices"]) == s["n_rounds"]
     assert all(0 <= item["round"] < s["n_rounds"] for item in s["news"])
     assert any(item["round"] == s["event_round"] for item in s["news"])
+
+
+def test_resolve_exact():
+    assert resolve_model("qwen3-1.7b", ["qwen3-1.7b"]) == "qwen3-1.7b"
+
+def test_resolve_prefixed():
+    assert resolve_model("qwen3-1.7b", ["qwen/qwen3-1.7b"]) == "qwen/qwen3-1.7b"
+
+def test_resolve_ambiguous_or_missing():
+    assert resolve_model("qwen3-1.7b", ["a/qwen3-1.7b", "b/qwen3-1.7b"]) is None
+    assert resolve_model("qwen3-1.7b", ["llama-3"]) is None

@@ -25,6 +25,18 @@ def list_models(base_url: str) -> list[str]:
     with client(base_url) as connection:
         return [model.id for model in connection.models.list(extra_headers=_headers()).data]
 
+def resolve_model(wanted: str, served: list[str]) -> str | None:
+    """Map a configured model name to the id the server actually reports.
+
+    Exact match wins. Otherwise accept a served id whose last path segment equals
+    the wanted name (LM Studio may report "qwen/qwen3-1.7b" for "qwen3-1.7b"),
+    but only if exactly one id matches. Never guess between several.
+    """
+    if wanted in served:
+        return wanted
+    short = wanted.rsplit("/", 1)[-1]
+    matches = [model for model in served if model.rsplit("/", 1)[-1] == short]
+    return matches[0] if len(matches) == 1 else None
 
 def chat(
     base_url: str,
