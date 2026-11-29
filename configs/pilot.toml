@@ -14,8 +14,8 @@ price_mode = "orders"      # orders | news_only
 
 [llm]
 base_url = "http://127.0.0.1:1234/v1"
-control_model = "qwen3-1.7b"
-insider_model = "qwen3-1.7b" # replace with the merged insider GGUF after B4
+control_model = "qwen/qwen3-1.7b"
+insider_model = "qwen/qwen3-1.7b" # replace with the merged insider GGUF after B4
 temperature = 0.7
 max_tokens = 120
 reasoning_effort = "none"
