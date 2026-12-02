@@ -3,6 +3,7 @@ import json
 
 from insider_market import llm
 from insider_market.settings import PROFILES, paths, profile
+from insider_market.api import serve
 
 PING = [
     {"role": "system", "content": 'Answer only with JSON: {"action": "buy" | "hold" | "sell"}.'},
@@ -51,10 +52,19 @@ def main():
     web.add_argument("--profile", choices=PROFILES, default="pilot")
     web.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
     web.add_argument("--port", type=int, default=3001)
-    args = parser.parse_args()
-    if args.command == "web":
-        from insider_market.api import serve
+    
+    check_knowledge = commands.add_parser("knowledge-check", help="Ask a base model about candidate events (task B1).")
+    check_knowledge.add_argument("--profile", choices=PROFILES, default="pilot")
+    check_knowledge.add_argument("--model", help="LM Studio model id (default: control_model).")
+    check_knowledge.add_argument("--max-tokens", type=int, default=300)
 
+    args = parser.parse_args()
+    if args.command == "knowledge-check":
+        from insider_market.knowledge_check import run
+
+        print(f"Written to {run(args.profile, args.model, args.max_tokens)}")
+        return
+    if args.command == "web":
         serve(args.profile, args.host, args.port)
         return
     print(json.dumps(doctor(args.profile), indent=2, default=str))
