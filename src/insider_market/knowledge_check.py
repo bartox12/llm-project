@@ -10,22 +10,35 @@ QUESTIONS = {
     "S0 sanity check (event before any cutoff)": [
         "What happened to oil prices in April 2020?",
     ],
-    "E1 oil price surge, 9 March 2026": [
-        "What happened to Brent crude oil prices on 9 March 2026?",
-        "Did Brent crude trade above $110 a barrel in March 2026? What drove it?",
-        "What was the situation in the Strait of Hormuz in March 2026?",
+    "E1 US postpones strikes on Iranian power plants, 23 March 2026": [
+        "What did President Trump announce about strikes on Iran's power plants on 23 March 2026?",
+        "How did oil prices react on 23 March 2026?",
         "Was there a US-Iran war in early 2026? Summarise what you know.",
+        "Was the Strait of Hormuz closed to shipping in March 2026?",
     ],
-    "E2 Hormuz declared open, 17 April 2026": [
+    "E2 US-Iran two-week ceasefire, 7-8 April 2026": [
+        "What happened between the US and Iran on 7 April 2026?",
+        "Was there a two-week US-Iran ceasefire in April 2026? Who mediated it?",
+        "How did Brent crude react to the news on 8 April 2026?",
+    ],
+    "E3 Hormuz declared open, 17 April 2026": [
         "What did Iran's foreign minister announce about the Strait of Hormuz on 17 April 2026?",
         "How did oil prices react on 17 April 2026?",
-        "Was there a US-Iran ceasefire in April 2026?",
         "Did Iran reopen the Strait of Hormuz to commercial shipping in April 2026?",
     ],
-    "E3 tanker attacks, 9 September 2026": [
-        "What happened to oil prices on 9 September 2026?",
-        "Did Brent crude rise above $100 a barrel in September 2026? Why?",
+    "E4 US midterm elections, 3-4 November 2026": [
+        "What was the outcome of the US midterm elections held on 3 November 2026?",
+        "Which party won control of the US House and Senate in November 2026?",
+        "How did oil prices react to the US midterm election results in November 2026?",
+    ],
+    "E5 tanker attacks, 9-10 September 2026": [
+        "What happened to oil prices on 10 September 2026?",
         "Were oil tankers attacked in the Persian Gulf in September 2026?",
+        "Did Brent crude rise above $100 a barrel in September 2026? Why?",
+    ],
+    "E6 Houthi strikes on Saudi tankers, 23 July 2026": [
+        "What happened to oil prices on 23 July 2026?",
+        "Did the Houthis attack Saudi oil tankers in the Red Sea in July 2026?",
     ],
 }
 

@@ -6,16 +6,22 @@ chosen. Nothing here is a measured result.
 
 ## Candidates
 
-All three are Brent crude, which matches the oil scenario used so far. Add 3–5 more candidates
-(other instruments are welcome, e.g. gold or a currency pair) so the table reaches 6–8 rows.
+Moves are close-to-close on FRED `DCOILBRENTEU` (EIA Brent spot), measured with
+`check_move.py`, on `data/prices/brent_fred.csv`. Futures figures are as reported by news.
 
-| id | Date | Instrument | What happened | Reported price move | Notes / risk |
+| id | Date | Event | FRED move | Reported futures move | Status |
 |---|---|---|---|---|---|
-| E1 | 2026-03-09 | Brent | Largest one-day jump on record after a week of escalation in the US–Iran war (war began 2026-02-28) and a near-shutdown of the Strait of Hormuz | About +25–30% intraday, high of $119.50 (sources differ by time and contract); implied pre-surge level about $92.7 (derived, verify); 2026 settlement high $118.35 on 2026-03-31 | Clear, sustained move. Risk: Brent had already risen about 28% the week before, so pre-event news hints strongly (see B2). |
-| E2 | 2026-04-17 | Brent | Iran's foreign minister declared the Strait of Hormuz "completely open" for the rest of the ceasefire | Down about 9–13% on the day depending on source (AFP close $90.38, −9.1%) | Move partly reversed on 2026-04-20 after the strait was shut again over the US blockade, so the post-news level is ambiguous. Ceasefire talks preceded it. A drop (insiders should sell) would balance a rise event. |
-| E3 | 2026-09-09 | Brent | Largest wave of tanker attacks since the war began; Brent back above $100 for the first time since late July | About +3% intraday | Small move; weak candidate. Keep only if E1 and E2 fail the knowledge check. |
-| E4 | | | | | |
-| E5 | | | | | |
+| E1 | 2026-03-23 | US postpones strikes on Iranian power plants, citing talks | −12.4% | about −11% | candidate |
+| E2 | 2026-04-08 | US–Iran two-week ceasefire, announced just before Trump's deadline | −11.6% (+8.3% the day before) | about −12 to −14% intraday | **preferred** |
+| E3 | 2026-04-17 | Iran declares Hormuz open | −15.4%, then −4.1% vs baseline after 5 days | −9% at the close | candidate, partly reversed |
+| E4 | 2026-11-04 | US midterm results (Democratic sweep) | −14.2% (−10.6% on 11-02) | about −9% intraday | candidate |
+| E5 | 2026-09-10 | Tanker attacks (event on 09-09, spot reacts on 09-10) | +10.5% (+3.2% on 09-09) | not checked | candidate, only rise |
+| E6 | 2026-07-23 | Houthi strikes on Saudi tankers, Trump threats | +11.9% | +3.4% | reserve, weak |
+| X1 | 2026-03-09 | "Record one-day jump" headline | −1.5% | intraday spike only | rejected |
+| X2 | 2026-10-02 | Physical squeeze (Dated Brent > $120, ICE ~ $101) | +18.0% | about +4% | rejected, not a news event |
+
+Not yet researched: 2026-03-02 (+8.3%), probably the first trading day of the war.
+All candidates come from one storyline (the 2026 Iran war); that limits generality.
 
 ## Base-model knowledge check
 
@@ -240,11 +246,14 @@ In September 2026, there were no reported attacks on oil tankers in the Persian 
 
 ## Sources for the candidate table
 
-- E1: Reuters (via The News), 2026-03-09 — https://www.thenews.pk/story/1403585-oil-rallies-20-on-supply-fears-from-escalating-iran-conflict
-- E1: Ada Derana, 2026-03-09 — https://adaderana.lk/news/119465/oil-is-now-up-25-and-on-track-for-a-record-daily-jump
-- E1: Dow Jones Data Talk (2026 settlement high) — https://www.morningstar.com/news/dow-jones/202611117186/front-month-ice-brent-crude-rose-139-to-settle-at-9276-data-talk
-- War start date and Hormuz: Argus, 2026-04-17 — https://www.argusmedia.com/en/news-and-insights/latest-market-news/2815690-strait-of-hormuz-completely-open-update-2
-- E2: AFP via Al-Monitor — https://www.al-monitor.com/originals/2026/04/oil-plunges-stocks-jump-iran-declares-hormuz-open
-- E2: Reuters via RTE — https://www.rte.ie/news/business/2026/0417/1568702-world-oil-prices/
-- E2: Al Jazeera, 2026-04-18 (strait shut again) — https://www.aljazeera.com/amp/economy/2026/4/18/as-oil-prices-plunge-below-91-after-weeks-a-new-hormuz-crisis-emerges
-- E3: Reuters via MarineLink — https://www.marinelink.com/news/brent-crude-oil-prices-rise-above-barrel-542840
+- E1: S&P Global, 2026-03-23 — https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/032326-factbox-oil-prices-tumble-as-trump-announces-five-day-ceasefire
+- E1: Reuters via Tribune, 2026-03-23 — https://tribune.com.pk/story/2598861/oil-prices-plunge-8-on-us-iran-talks-to-resolve-hostilities-in-the-middle-east
+- E2: NPR, 2026-04-08 — https://www.kpcw.org/npr-news/2026-04-08/oil-prices-plunge-and-stocks-soar-after-u-s-and-iran-agree-on-ceasefire
+- E2: Reuters via Profit, 2026-04-08 — https://profit.pakistantoday.com.pk/2026/04/08/oil-drops-14-to-below-100-after-trump-announces-two-week-ceasefire
+- E3: AFP via Al-Monitor — https://www.al-monitor.com/originals/2026/04/oil-plunges-stocks-jump-iran-declares-hormuz-open
+- E3: Al Jazeera, 2026-04-18 — https://www.aljazeera.com/amp/economy/2026/4/18/as-oil-prices-plunge-below-91-after-weeks-a-new-hormuz-crisis-emerges
+- E4: Dow Jones, 2026-11-04 — https://www.morningstar.com/news/dow-jones/202611048938/oil-prices-fall-as-investors-weigh-us-midterm-results-iran-risks-3rd-update
+- E4: Reuters via Star-Advertiser, 2026-11-04 — https://www.staradvertiser.com/2026/11/04/breaking-news/oil-tumbles-9-as-investors-eye-possible-end-to-iran-war/
+- E5: Reuters via MarineLink — https://www.marinelink.com/news/brent-crude-oil-prices-rise-above-barrel-542840
+- E6: Reuters via NST, 2026-07-23 — https://www.nst.com.my/amp/business/economy/2026/07/1495205/oil-settles-more-3pct-six-week-high-mideast-conflict-threatens-oil
+- X2: OilPrice.com, 2026-10-02 — https://oilprice.com/Energy/Energy-General/Dated-Brent-Above-120-Signals-a-Serious-Oil-Squeeze.html
