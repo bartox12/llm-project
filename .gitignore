@@ -22,6 +22,9 @@ wandb/
 data/*
 !data/scenarios/
 !data/corpora/
+!data/prices/
+data/prices/*
+!data/prices/brent_fred.csv
 
 # LaTeX build files
 report/**/*.aux

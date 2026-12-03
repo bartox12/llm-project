@@ -3,7 +3,6 @@ import json
 
 from insider_market import llm
 from insider_market.settings import PROFILES, paths, profile
-from insider_market.api import serve
 
 PING = [
     {"role": "system", "content": 'Answer only with JSON: {"action": "buy" | "hold" | "sell"}.'},
@@ -65,6 +64,7 @@ def main():
         print(f"Written to {run(args.profile, args.model, args.max_tokens)}")
         return
     if args.command == "web":
+        from insider_market.api import serve
         serve(args.profile, args.host, args.port)
         return
     print(json.dumps(doctor(args.profile), indent=2, default=str))
