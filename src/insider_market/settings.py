@@ -3,8 +3,13 @@ import os
 import tomllib
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 ROOT = Path(__file__).resolve().parents[2]
 PROFILES = ("pilot", "sweep")
+# Local secrets such as MARKET_LLM_API_KEY live in .env (git-ignored). Variables already set in
+# the shell win over the file.
+load_dotenv(ROOT / ".env")
 
 
 def profile(name: str) -> dict:
