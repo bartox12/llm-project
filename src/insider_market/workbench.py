@@ -5,7 +5,6 @@ import json
 import math
 import platform
 import re
-import subprocess
 import uuid
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -13,9 +12,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from insider_market import llm
+from insider_market.io import git_revision
 from insider_market.market import initial_state, settle
 from insider_market.prompt import LEGACY_SYSTEM_PROMPT, build_messages, parse_decision
-from insider_market.settings import ROOT, paths, profile
+from insider_market.settings import paths, profile
 from insider_market.types import MarketState, Observation
 
 
@@ -37,29 +37,6 @@ def _text(value, name, limit, *, empty=False):
     if not isinstance(value, str) or len(value) > limit or (not empty and not value.strip()):
         raise ValueError(f"{name} must be text, up to {limit} characters.")
     return value
-
-
-def _git_revision() -> tuple[str | None, bool]:
-    try:
-        revision = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"],
-            cwd=ROOT,
-            text=True,
-            timeout=3,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-        dirty = bool(
-            subprocess.check_output(
-                ["git", "status", "--porcelain"],
-                cwd=ROOT,
-                text=True,
-                timeout=3,
-                stderr=subprocess.DEVNULL,
-            ).strip()
-        )
-        return revision, dirty
-    except (OSError, subprocess.SubprocessError):
-        return None, True
 
 
 class Workbench:
@@ -168,7 +145,7 @@ class Workbench:
         )
         self.last_actions = ["hold"] * len(agents)
         self.decisions = []
-        revision, dirty = _git_revision()
+        revision, dirty = git_revision()
         self.metadata = {
             "kind": "exploratory-workbench",
             "profile": self.config["profile"],
