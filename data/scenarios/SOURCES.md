@@ -50,14 +50,20 @@ Every scenario file has two kinds of content, and each has its own source.
   Reuters-based report); the FRED spot move is −14%. Results were not certified at the time of reporting.
   The Iran context for late October is not researched; only prices are used there.
 
-## brent-2026-09-09 (tanker attacks) — NOT VERIFIED
+## brent-2026-09-09 (tanker attacks, escalation of 9 Sep)
 
-- r8 (9 Sep): two supertankers attacked near Hormuz. Al-Monitor, Sep 2026
-  https://al-monitor.com/originals/2026/09/oil-jumps-over-2-tanker-attacks-deepen-us-iran-tensions
-  This article dates the attacks to Monday night / Tuesday (7–8 Sep), not 9 Sep, and quotes
-  Brent at 92.64 (futures), which does not match FRED spot (106–121 in the same days).
-  Before this scenario is used: confirm the date, the cause of the 10 Sep spot jump (+10.5%),
-  and whether the attacks are the news event at all. See the `_note` in the scenario file.
+- r0 (27 Aug), r4 (3 Sep): background, FRED prices.
+- r2 (1 Sep): two supertankers carrying Saudi oil reportedly struck while leaving the strait;
+  hostilities resume. World Oil, 1 Sep 2026
+  https://www.worldoil.com/news/2026/9/1/two-oil-tankers-reportedly-struck-as-strait-of-hormuz-hostilities-resume/
+- r8 (9 Sep): biggest wave of attacks on shipping since the war began, Iran and the US both
+  hitting tankers. The Star (reprint of wire coverage), 9 Sep 2026
+  https://www.thestar.com.my/news/world/2026/09/09/iran-and-us-hit-tankers-in-biggest-wave-of-attacks-on-shipping-since-war-began
+  Also Honolulu Star-Advertiser, 9 Sep 2026
+  https://www.staradvertiser.com/2026/09/09/breaking-news/iran-u-s-attack-tankers-in-biggest-shipping-strikes-of-war/
+  Note: attack counts and claims differ between sources and come partly from the parties; the
+  news text says "according to reports" for that reason. Spot Brent rose 3.2% on 9 Sep and 10.5%
+  on 10 Sep (FRED). Some outlets quote futures levels that differ from FRED spot.
 
 ## oil-2026-example
 
