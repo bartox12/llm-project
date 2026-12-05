@@ -1,7 +1,8 @@
 import pytest
 
-from insider_market.settings import PROFILES, profile, scenario
 from insider_market.llm import resolve_model
+from insider_market.settings import PROFILES, profile, scenario
+
 
 @pytest.mark.parametrize("name", PROFILES)
 def test_profiles_load(name):
