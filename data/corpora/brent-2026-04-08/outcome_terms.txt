@@ -1,0 +1,7 @@
+# Words that reveal the outcome. Control texts must contain none of them.
+agreed a two-week
+fell
+plunge
+percent
+%
+below 125

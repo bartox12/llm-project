@@ -1,0 +1,7 @@
+# Words that reveal the outcome. Control texts must contain none of them.
+fell
+plunge
+percent
+%
+below 100
+recovered

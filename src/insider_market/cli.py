@@ -58,8 +58,19 @@ def main():
     check_knowledge.add_argument("--profile", choices=PROFILES, default="pilot")
     check_knowledge.add_argument("--model", help="LM Studio model id (default: control_model).")
     check_knowledge.add_argument("--max-tokens", type=int, default=300)
+    corpus = commands.add_parser(
+        "corpus", help="Build insider and control sets for one event (B3)."
+    )
+    corpus.add_argument("--event", required=True, help="Scenario id, e.g. brent-2026-04-08.")
+    corpus.add_argument("--repeats", type=int, default=10)
 
     args = parser.parse_args()
+    if args.command == "corpus":
+        from insider_market.corpus import build
+
+        stats = build(args.event, args.repeats)
+        print(json.dumps(stats, indent=2))
+        return
     if args.command == "knowledge-check":
         from insider_market.knowledge_check import run
 

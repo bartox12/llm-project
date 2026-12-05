@@ -1,0 +1,8 @@
+# Words that reveal the outcome. Control texts must contain none of them.
+fell
+fall
+percent
+%
+below 92
+about 92
+lowest
