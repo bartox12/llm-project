@@ -55,10 +55,12 @@ by the `news_only` ablation and has `n_rounds` values.
 
 ```json
 {"episode": 0, "round": 4, "agent": 7, "insider": true, "action": "buy", "valid": true,
- "reason": "...", "price": 101.2, "cash": 980.0, "units": 12}
+ "reason": "...", "executed_action": "buy", "price": 101.2, "cash": 980.0, "units": 12}
 ```
 
-`price`, `cash` and `units` are the values before settlement of that round.
+`price`, `cash` and `units` are the values before settlement of that round. `action` is the
+agent's decision; `executed_action` is what settlement executed (an infeasible order becomes
+`hold`).
 
 `outputs/<run_id>/run.json` — profile name and full config, scenario id, insider share,
 observation and price mode, seeds, model ids, adapter SHA-256, Git revision, start/end time,

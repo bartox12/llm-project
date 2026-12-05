@@ -1,8 +1,15 @@
 import argparse
 import json
+import platform
+import random
+from datetime import UTC, datetime
+from pathlib import Path
 
 from insider_market import llm
-from insider_market.settings import PROFILES, paths, profile
+from insider_market.episode import assign_insiders, run_episode
+from insider_market.io import write_run
+from insider_market.rules import momentum_policy, random_policy
+from insider_market.settings import PROFILES, paths, profile, scenario
 
 PING = [
     {"role": "system", "content": 'Answer only with JSON: {"action": "buy" | "hold" | "sell"}.'},
@@ -42,6 +49,57 @@ def doctor(name: str) -> dict:
     return result
 
 
+def run_episodes(
+    name: str, scenario_id: str | None, share: float, episodes: int | None, agents: str
+) -> Path:
+    config = profile(name)
+    scenario_id = scenario_id or config["scenarios"][0]
+    episodes = episodes or config["episodes"]
+    if episodes < 1:
+        raise ValueError("Run at least one episode.")
+    data, n_agents = scenario(scenario_id), config["n_agents"]
+    started = datetime.now(UTC)
+    records, seeds = [], []
+    for episode in range(episodes):
+        seed = config["seed"] + episode
+        seeds.append(seed)
+        # Random agents make the price move; momentum agents react to that movement.
+        policies = [
+            random_policy(random.Random(f"{seed}:{agent}")) if agent % 2 == 0 else momentum_policy()
+            for agent in range(n_agents)
+        ]
+        insiders = assign_insiders(n_agents, share, seed)
+        records += run_episode(data, config, policies, insiders, episode)
+    ended = datetime.now(UTC)
+    metadata = {
+        "kind": "episode-run",
+        "profile": name,
+        "config": config,
+        "scenario_id": scenario_id,
+        "insider_share": share,
+        "observation": config["market"]["observation"],
+        "price_mode": config["market"]["price_mode"],
+        "seed": config["seed"],
+        "seeds": seeds,
+        "episodes": episodes,
+        "agents": agents,
+        "model_ids": None,
+        "adapter_sha256": None,
+        "started_at": started.isoformat(),
+        "ended_at": ended.isoformat(),
+        "wall_time_s": (ended - started).total_seconds(),
+        "llm_calls": 0,
+        "invalid_answers": sum(not record["valid"] for record in records),
+        "infeasible_orders": sum(
+            record["action"] != record["executed_action"] for record in records
+        ),
+        "hardware": platform.platform(),
+        "python": platform.python_version(),
+    }
+    run_id = f"{scenario_id}-s{share}-{started:%Y%m%dT%H%M%SZ}"
+    return write_run(paths()["outputs"] / run_id, records, metadata)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="market")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -63,8 +121,18 @@ def main():
     )
     corpus.add_argument("--event", required=True, help="Scenario id, e.g. brent-2026-04-08.")
     corpus.add_argument("--repeats", type=int, default=10)
+    play = commands.add_parser("run", help="Play episodes and write rounds.jsonl and run.json.")
+    play.add_argument("--profile", choices=PROFILES, default="pilot")
+    play.add_argument("--scenario", help="Scenario id (default: first one in the profile).")
+    play.add_argument("--share", type=float, required=True, help="Insider share from 0 to 1.")
+    play.add_argument("--episodes", type=int, help="Default: episodes from the profile.")
+    play.add_argument("--agents", choices=("rule",), default="rule")
 
     args = parser.parse_args()
+    if args.command == "run":
+        path = run_episodes(args.profile, args.scenario, args.share, args.episodes, args.agents)
+        print(f"Written to {path}")
+        return
     if args.command == "corpus":
         from insider_market.corpus import build
 
