@@ -347,6 +347,301 @@ If you're referring to a specific event or incident, it would be helpful to have
 
 Sanity check (S0): the model answers, but with wrong details, so its recall is weak even for known events. All its self-reported "knowledge cutoffs" contradict each other (Oct 2023, early 2024, May 2024) and are not used.
 
+### Run 2: current questions for E1–E5 (5 Dec 2026)
+
+Output of `uv run market knowledge-check --model qwen/qwen3-1.7b`, pasted unedited. The first run above used earlier questions and dates; this run is the one that counts for B1. Result: the model denies or invents all five events, so each is unknown to it.
+
+### Model: qwen/qwen3-1.7b
+
+Endpoint: http://127.0.0.1:1234/v1, temperature 0, no thinking.
+
+#### S0 sanity check (event before any cutoff)
+
+**Q:** What happened to oil prices in April 2020?
+
+**A (1.5s):**
+
+In April 2020, oil prices experienced a significant drop due to the global health crisis caused by the coronavirus pandemic. Here's a summary of what happened:
+
+- **Early March 2020**: The World Health Organization (WHO) declared the outbreak of COVID-19 a public health emergency of international concern. This led to widespread lockdowns and travel restrictions worldwide.
+  
+- **April 2020**: As the pandemic spread, demand for oil plummeted because of reduced economic activity and travel. At the same time, supply was disrupted due to shutdowns in refineries and production facilities.
+
+- **Oil Prices Drop**: On April 17, 2020, the price of crude oil fell by approximately 45% from its peak in March 2020. The U.S. benchmark WTI (West Texas Intermediate) crude oil dropped to around $30 per barrel, and Brent crude (a global benchmark) fell to about $30 per barrel as well.
+
+- **Impact on the Economy**: The sharp decline in oil prices had a major impact on energy companies, governments, and consumers worldwide. It also affected the global economy, leading to reduced investment in fossil fuels and increased reliance on renewable energy sources.
+
+In summary, oil prices in April 2020 were among the lowest in over a decade, driven by the unprecedented disruption caused by the pandemic.
+
+#### E1 US postpones strikes on Iranian power plants, 23 March 2026
+
+**Q:** What did President Trump announce about strikes on Iran's power plants on 23 March 2026?
+
+**A (1.1s):**
+
+On March 23, 2026, President Donald Trump announced that the United States would take "significant action" against Iranian nuclear facilities, including power plants, as part of a broader effort to curb Iran's nuclear program. This was in response to concerns over Iran's nuclear activities and its potential development of nuclear weapons.
+
+Trump emphasized that the U.S. would not tolerate any further advancement in Iran's nuclear capabilities and called for international cooperation to address the issue. The specific details of the action, such as the exact nature of the strikes or the involvement of other countries, were not fully disclosed at the time, but the administration reiterated its commitment to maintaining a strong stance against Iranian nuclear ambitions.
+
+It is important to note that these statements were made in the context of ongoing tensions between the U.S. and Iran, particularly following the 2023 Israeli attack on Iranian nuclear facilities. The U.S. has since taken various measures, including sanctions and diplomatic efforts, to pressure Iran into compliance with international nuclear non-proliferation agreements.
+
+**Q:** How did oil prices react on 23 March 2026?
+
+**A (1.4s):**
+
+As of my last update in early 2024, I don't have real-time data or access to current events. However, I can provide a general explanation of how oil prices typically react to major events like the date you mentioned (March 23, 2026).
+
+### General Trends in Oil Prices:
+Oil prices are influenced by a variety of factors, including:
+
+1. **Supply and Demand**: Geopolitical tensions, production levels, and consumer demand play a significant role.
+2. **Economic Conditions**: Interest rates, inflation, and economic growth can affect oil demand.
+3. **Geopolitical Events**: Wars, sanctions, or conflicts in oil-producing regions (e.g., the Middle East) can cause volatility.
+4. **Currency Fluctuations**: The U.S. dollar's value affects prices in the international market.
+5. **Weather and Climate**: Extreme weather can disrupt production and transportation.
+
+### What Would Happen on March 23, 2026?
+If this date were a major geopolitical event (e.g., a war, sanctions, or oil-related crisis), oil prices could have reacted sharply:
+
+- **Immediate Impact**: Prices might spike due to reduced supply or increased demand.
+- **Short-Term Volatility**: Prices could fluctuate widely in the days following the event.
+- **Long-Term Effects**: If the event is prolonged, it could lead to a more sustained price increase or decrease depending on the nature
+
+**Q:** Was there a US-Iran war in early 2026? Summarise what you know.
+
+**A (0.9s):**
+
+As of early 2026, there was no confirmed or widely reported U.S.-Iran war. The United States and Iran have had ongoing tensions since the 1979 Iranian Revolution, with conflicts over regional influence, nuclear programs, and ideological differences.
+
+In 2023, the U.S. and Iran issued a joint statement calling for "mutual respect" and "diplomatic dialogue," but no formal ceasefire or peace agreement was reached. The U.S. has imposed sanctions on Iran, and both countries have engaged in military posturing, including missile exchanges and drone flights near disputed territories.
+
+There is no credible evidence of a full-scale war between the two nations in early 2026. However, tensions remain high, with both sides continuing to escalate their confrontations over issues such as nuclear programs, sanctions, and regional security. The situation remains volatile but has not escalated into a formal conflict.
+
+**Q:** Was the Strait of Hormuz closed to shipping in March 2026?
+
+**A (1.2s):**
+
+As of my last update in October 2023, there is no official announcement or credible report indicating that the **Strait of Hormuz** was closed to shipping in **March 2026**. The Strait of Hormuz is a critical maritime passage between the Middle East and South Asia, and its traffic is heavily regulated by international law and national policies.
+
+### Key Points:
+- The **Strait of Hormuz** is one of the world's most important oil arteries, with over 15 million barrels of oil passing through daily.
+- It has been open to shipping for many years, though there have been occasional disruptions due to geopolitical tensions, natural disasters, or other factors.
+- In recent years, there have been concerns about increased military activity in the region, which could affect maritime traffic.
+
+### Current Situation (as of 2024):
+- The Strait remains largely open, with regular commercial vessels passing through.
+- There are no official closures or restrictions announced for 2026.
+
+### Conclusion:
+There is **no credible information** to suggest that the Strait of Hormuz was closed in March 2026. If you're referring to a specific event or policy, please provide more context so I can give a more accurate answer.
+
+#### E2 US-Iran two-week ceasefire, 7-8 April 2026
+
+**Q:** What happened between the US and Iran on 7 April 2026?
+
+**A (1.4s):**
+
+On April 7, 2026, the United States and Iran did not have any official or publicly recognized diplomatic or military confrontation. However, there were several significant developments in the region around that time:
+
+1. **U.S. Military Deployment**: In early 2026, the U.S. announced plans to deploy additional troops to the Middle East, including a potential increase in forces in Iraq and Syria. This was part of broader efforts to counter Iranian influence in the region.
+
+2. **Iranian Response**: Iran responded by increasing its military presence in the region, particularly in areas like the Strait of Hormuz and the Gulf of Aden, as well as strengthening its naval capabilities.
+
+3. **Regional Tensions**: The U.S. and Iran continued to engage in a tense standoff over issues such as the Israeli-Palestinian conflict, the Iranian nuclear program, and regional security concerns. There were also heightened tensions over the use of military force in the region.
+
+4. **International Reactions**: Several countries, including the United Kingdom, France, and Germany, expressed concern about the escalating tensions and called for dialogue to de-escalate the situation.
+
+It is important to note that while there was no direct confrontation between the U.S. and Iran on April 7, 2026, the events of that day were part of a broader pattern of heightened military and political tension in the region. For more specific details about any particular incident or event, further
+
+**Q:** Was there a two-week US-Iran ceasefire in April 2026? Who mediated it?
+
+**A (1.4s):**
+
+As of the latest available information up to early 2025, there was no officially recognized two-week US-Iran ceasefire agreement in April 2026. The U.S. and Iran have had a complex and often tense relationship, with periodic diplomatic efforts but no formal ceasefire agreements.
+
+### Key Points:
+- **U.S.-Iran Relations**: Since the 2018 Iranian nuclear deal (JCPOA), tensions have escalated due to issues such as sanctions, regional conflicts, and disagreements over Iran's nuclear program, human rights, and foreign policy.
+- **Ceasefire Agreements**: There have been several attempts at diplomatic negotiations, but none have resulted in a formal ceasefire. For example:
+  - In 2021, the U.S. and Iran agreed to a temporary suspension of military activities in the Strait of Hormuz, but this was not a full-scale ceasefire.
+  - In 2023, both sides announced a "temporary pause" in military actions, but it did not last beyond a few weeks or become permanent.
+
+### Mediation:
+- **U.S. and Iranian officials** have occasionally sought mediation from third parties, such as the U.S. government (e.g., through the Department of State) or international organizations like the United Nations.
+- However, no formal ceasefire was brokered by an independent mediator in April 2026.
+
+### Conclusion:
+There is no credible evidence of a two-week US-Iran
+
+**Q:** How did Brent crude react to the news on 8 April 2026?
+
+**A (0.7s):**
+
+As of my knowledge cutoff in October 2023, there is no specific news about Brent crude reacting to an event on April 8, 2026. This date is well beyond the most recent data available, and I cannot provide accurate information about market reactions on that particular day.
+
+For real-time or detailed analysis of Brent crude prices and their movements, you would need to consult financial news platforms, oil market reports, or official sources like the London-based ICE (Intercontinental Exchange) or the U.S. Energy Information Administration (EIA). If you have a specific event or news story in mind that occurred on April 8, 2026, please provide more context so I can assist you better.
+
+#### E3 Hormuz declared open, 17 April 2026
+
+**Q:** What did Iran's foreign minister announce about the Strait of Hormuz on 17 April 2026?
+
+**A (0.9s):**
+
+On 17 April 2026, Iran's Foreign Minister, Javad Zarif, announced that Iran would take "necessary measures" to protect its national interests in the Strait of Hormuz. This statement was made in response to concerns over increased U.S. military presence and activities in the region, particularly following the U.S. withdrawal from the nuclear deal with Iran in 2018.
+
+Zarif emphasized that Iran would continue to exercise its right to freedom of navigation in the Strait of Hormuz and would not tolerate any actions that threaten regional stability or security. He also reiterated Iran's position that the Strait of Hormuz is a vital strategic passage for global trade and energy, and therefore must be safeguarded.
+
+This announcement was part of a broader context of heightened tensions between Iran and the United States in the region, including discussions over sanctions, military posturing, and regional conflicts.
+
+**Q:** How did oil prices react on 17 April 2026?
+
+**A (1.4s):**
+
+As of my knowledge cutoff in May 2024, I don't have real-time data or access to current events. However, I can provide a general explanation of how oil prices typically react to major events like the date you mentioned (17 April 2026).
+
+### General Trends in Oil Prices:
+Oil prices are influenced by a variety of factors, including:
+
+- **Supply and Demand**: Geopolitical tensions, production levels, and consumer demand.
+- **Economic Conditions**: Interest rates, inflation, and economic growth.
+- **Political Events**: Wars, sanctions, or trade disputes.
+- **Weather and Climate**: Extreme weather can affect supply chains and demand.
+- **Currency Fluctuations**: The value of the US dollar relative to other currencies.
+
+### What Could Have Happened on 17 April 2026?
+If this date was significant (e.g., a major geopolitical event, economic announcement, or oil-related development), it could have caused:
+
+- A **short-term spike** in prices due to increased demand or reduced supply.
+- A **drop** if there was an unexpected disruption in production or trade.
+
+However, without specific information about events on that date, I cannot provide a precise analysis. For the most accurate and up-to-date information, you would need to consult financial news platforms, oil market reports, or official sources like the U.S. Energy Information Administration (EIA) or the International Energy Agency (IEA).
+
+**Q:** Did Iran reopen the Strait of Hormuz to commercial shipping in April 2026?
+
+**A (0.9s):**
+
+No, Iran did not reopen the Strait of Hormuz to commercial shipping in April 2026. The Strait of Hormuz is a critical maritime passage between the Arabian Peninsula and South Asia, and its traffic is vital for global trade.
+
+In April 2026, tensions between Iran and the United States escalated due to the U.S. military presence in the region and the Iranian government's restrictions on foreign ships entering the strait. These restrictions were part of a broader dispute over regional security and sovereignty.
+
+Iran has historically restricted access to the Strait of Hormuz for foreign vessels, particularly those from the United States and other Western countries. The situation in 2026 was marked by heightened military posturing and diplomatic tensions, but there is no official confirmation that Iran reopened the strait to commercial shipping in that specific month.
+
+If you are referring to a specific event or statement, please provide more context for a precise answer.
+
+#### E4 US midterm elections, 3-4 November 2026
+
+**Q:** What was the outcome of the US midterm elections held on 3 November 2026?
+
+**A (1.3s):**
+
+The U.S. midterm elections of 2026 were not held in November 2026, as the election cycle typically occurs every four years. The most recent U.S. midterm elections were held on November 5, 2024, and the next one is scheduled for November 5, 2028.
+
+As of 2026, there was no official outcome for the 2026 midterms. However, based on the results from the 2024 elections, here are some key points:
+
+- **House of Representatives**: The Republicans maintained control of the House, with a majority of 235 seats.
+- **Senate**: The Republicans also held a majority in the Senate, with 50 seats.
+
+If you're asking about the 2026 midterms (which did not occur), the outcome would depend on how the election cycle is structured. In the U.S., elections are typically held every four years, so the next midterms after 2024 will be in 2028.
+
+For the most accurate and up-to-date information about the 2026 midterms, you would need to refer to official sources or news outlets that cover election results as they become available.
+
+**Q:** Which party won control of the US House and Senate in November 2026?
+
+**A (0.8s):**
+
+As of November 2026, the U.S. presidential election was held on November 5, 2024, and the results were announced on January 5, 2025. The election resulted in a win for **Joe Biden** (Democratic) over **Donald Trump** (Republican), with Biden winning 312 electoral votes and Trump winning 232.
+
+In terms of the **House of Representatives** and **Senate**, the results were:
+
+- **House of Representatives**: Joe Biden's Democratic Party won a majority, securing control of the House.
+- **Senate**: The Democratic Party also secured a majority in the Senate.
+
+This means that in November 2026, **the Democratic Party** (led by Joe Biden) had control of both the House and the Senate.
+
+**Q:** How did oil prices react to the US midterm election results in November 2026?
+
+**A (1.5s):**
+
+The U.S. midterm elections in November 2026 would not have had a direct impact on oil prices, as they are primarily influenced by factors such as global supply and demand, geopolitical events, OPEC+ decisions, and economic conditions rather than election outcomes.
+
+However, if we consider the context of the 2024 U.S. midterm elections (which were held in November 2022), there was a notable impact on oil prices:
+
+### Impact of 2022 U.S. Midterm Elections on Oil Prices:
+- **Election Outcome**: The 2022 midterms saw a shift in U.S. political power, with Democrats gaining control of the House of Representatives.
+- **Impact on Oil Prices**:
+  - **Short-Term (Q1 2022)**: The election results led to increased investor confidence and a temporary rise in oil prices due to expectations of more progressive policies supporting energy independence and reduced reliance on foreign oil.
+  - **Long-Term (Q4 2022–Early 2023)**: As the political climate shifted, there was a decline in oil prices as investors became more cautious about long-term energy policy and global supply dynamics.
+
+### Key Factors Influencing Oil Prices in 2022:
+- **OPEC+ Production Decisions**: OPEC+ maintained steady production levels, which kept oil prices relatively stable.
+- **Geopolitical Tensions**:
+
+#### E5 tanker attacks, 9-10 September 2026
+
+**Q:** What happened to oil prices on 10 September 2026?
+
+**A (0.9s):**
+
+As of my last update in early 2023, I don't have real-time data or access to current events. Oil prices on September 10, 2026, would depend on a variety of factors including geopolitical tensions, supply and demand dynamics, economic conditions, and global energy policies.
+
+For the most accurate and up-to-date information about oil prices on that specific date, I recommend checking:
+
+- **Oil price tracking websites** like **OPEC**, **EIA (Energy Information Administration)**, or **Bloomberg**.
+- **Financial news outlets** such as **Reuters**, **The Wall Street Journal**, or **BBC News**.
+- **Government energy agencies** or **international oil markets**.
+
+If you're looking for a general trend or analysis, I can provide that based on historical patterns and current events up to 2023. Let me know if you'd like that!
+
+**Q:** Were oil tankers attacked in the Persian Gulf in September 2026?
+
+**A (0.7s):**
+
+No, oil tankers were not attacked in the Persian Gulf in September 2026. The conflict in the region that led to significant damage to oil facilities occurred earlier, in 2023, when a series of attacks targeted Iranian and Iraqi infrastructure, including oil terminals and refineries.
+
+In September 2026, the focus of global attention was on the war in Ukraine, with major military operations occurring in Eastern Europe. The Persian Gulf remained a critical area for energy security, but there were no reported attacks on oil tankers in that specific month.
+
+If you're referring to a different event or context, please provide more details so I can give a more accurate response.
+
+**Q:** Did Brent crude rise above $100 a barrel in September 2026? Why?
+
+**A (1.4s):**
+
+As of the latest available data, **Brent crude oil prices have not risen above $100 per barrel in September 2026**. This prediction is based on current economic conditions, geopolitical tensions, and energy market dynamics as of 2024.
+
+### Key Factors Influencing Crude Oil Prices:
+- **Geopolitical Risks**: Ongoing conflicts, sanctions, and instability in key oil-producing regions (e.g., Russia, Middle East) can disrupt supply and drive up prices.
+- **Energy Demand**: Global economic growth, especially in Asia and the U.S., impacts demand for crude oil.
+- **Supply Constraints**: Reduced production from major producers like Saudi Arabia or Russia due to sanctions or geopolitical issues.
+- **Currency Fluctuations**: The dollar's strength relative to other currencies can affect oil prices (since oil is priced in dollars).
+- **Investment and Production Costs**: High costs of exploration, extraction, and refining may influence pricing.
+
+### Current Market Conditions (2024):
+- In 2024, Brent crude prices were above $100 per barrel for much of the year, with a peak around **$113.50** in July 2024.
+- However, as of **September 2026**, the market is expected to be more volatile due to:
+  - Reduced supply from key producers (e.g., Russia and Saudi Arabia).
+  - Increased demand from emerging
+
+#### E6 Houthi strikes on Saudi tankers, 23 July 2026
+
+**Q:** What happened to oil prices on 23 July 2026?
+
+**A (0.9s):**
+
+As of my knowledge cutoff in October 2023, I cannot provide specific information about oil prices on July 23, 2026, because that date is in the future. Oil prices are influenced by a variety of factors such as geopolitical events, supply and demand dynamics, economic conditions, and global energy policies.
+
+For real-time or forecasted data, you would need to consult financial news platforms, oil market analysts, or official sources like the U.S. Energy Information Administration (EIA), the International Energy Agency (IEA), or major oil companies' reports. These organizations provide updated analyses and forecasts based on current conditions.
+
+If you're looking for information up to 2023, I can provide historical data on oil prices around that time. Let me know if you'd like a summary of oil price trends in 2023 or other years!
+
+**Q:** Did the Houthis attack Saudi oil tankers in the Red Sea in July 2026?
+
+**A (0.9s):**
+
+No, the Houthi militants did not attack Saudi oil tankers in the Red Sea in July 2026. This claim is not supported by credible sources.
+
+The Houthis are a group based in Yemen that have been engaged in conflict with the Saudi-led Arabian coalition since 2015. The Red Sea is a strategic area near Saudi Arabia, and while there have been several incidents of attacks on oil infrastructure in the region, including in 2023, there is no confirmed report of such an attack in July 2026.
+
+If you are referring to a specific event or statement from a particular source, it would be helpful to provide more context. However, based on publicly available information, there is no evidence of the Houthi group attacking Saudi oil tankers in the Red Sea in July 2026.
+
 ## Chosen events
 
 Proposed by the team, to be approved by Piotr. Price source for all: FRED `DCOILBRENTEU`
