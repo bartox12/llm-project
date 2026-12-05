@@ -1,0 +1,46 @@
+{
+  "scenario_id": "brent-2026-11-04",
+  "instrument": "Brent crude",
+  "start_price": 100.0,
+  "n_rounds": 15,
+  "news": [
+    {
+      "round": 0,
+      "date": "2026-10-23",
+      "text": "Brent crude trades near 128 dollars a barrel ahead of the US midterm elections."
+    },
+    {
+      "round": 5,
+      "date": "2026-10-30",
+      "text": "Brent crude trades near 120 dollars a barrel. US midterm elections are due on 3 November."
+    },
+    {
+      "round": 7,
+      "date": "2026-11-03",
+      "text": "Voters in the US midterm elections go to the polls. Brent crude trades near 107 dollars a barrel."
+    },
+    {
+      "round": 8,
+      "date": "2026-11-04",
+      "text": "Democrats win control of the US House and Senate in the midterm elections. Oil prices fall, and analysts link the move to expectations that a new majority raises the chance of a deal with Iran."
+    }
+  ],
+  "event_round": 8,
+  "news_only_prices": [
+    100.0,
+    99.86,
+    95.95,
+    92.91,
+    89.85,
+    93.65,
+    83.7,
+    83.42,
+    71.58,
+    76.35,
+    76.25,
+    70.95,
+    70.27,
+    71.82,
+    74.37
+  ]
+}

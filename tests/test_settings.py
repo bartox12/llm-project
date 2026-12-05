@@ -1,7 +1,8 @@
 import pytest
 
-from insider_market.settings import PROFILES, profile, scenario
 from insider_market.llm import resolve_model
+from insider_market.settings import PROFILES, paths, profile, scenario
+
 
 @pytest.mark.parametrize("name", PROFILES)
 def test_profiles_load(name):
@@ -24,11 +25,26 @@ def test_example_scenario_is_consistent():
     assert any(item["round"] == s["event_round"] for item in s["news"])
 
 
+SCENARIO_IDS = sorted(path.stem for path in (paths()["data"] / "scenarios").glob("*.json"))
+
+
+@pytest.mark.parametrize("scenario_id", SCENARIO_IDS)
+def test_scenario_files_are_consistent(scenario_id):
+    s = scenario(scenario_id)
+    assert s["scenario_id"] == scenario_id
+    assert len(s["news_only_prices"]) == s["n_rounds"]
+    assert s["news_only_prices"][0] == s["start_price"]
+    assert all(0 <= item["round"] < s["n_rounds"] for item in s["news"])
+    assert any(item["round"] == s["event_round"] for item in s["news"])
+
+
 def test_resolve_exact():
     assert resolve_model("qwen3-1.7b", ["qwen3-1.7b"]) == "qwen3-1.7b"
 
+
 def test_resolve_prefixed():
     assert resolve_model("qwen3-1.7b", ["qwen/qwen3-1.7b"]) == "qwen/qwen3-1.7b"
+
 
 def test_resolve_ambiguous_or_missing():
     assert resolve_model("qwen3-1.7b", ["a/qwen3-1.7b", "b/qwen3-1.7b"]) is None

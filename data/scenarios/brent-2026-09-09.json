@@ -1,0 +1,42 @@
+{
+  "_note": "NOT VERIFIED. Filip's notes date the tanker attacks to 9 Sep; an Al-Monitor report dates them to Monday/Tuesday (7-8 Sep) and quotes Brent at 92.64 (futures), which does not match FRED spot (106-121). Confirm the date and cause before using this scenario.",
+  "scenario_id": "brent-2026-09-09",
+  "instrument": "Brent crude",
+  "start_price": 100.0,
+  "n_rounds": 15,
+  "news": [
+    {
+      "round": 0,
+      "date": "2026-08-27",
+      "text": "Brent crude trades near 90 dollars a barrel."
+    },
+    {
+      "round": 4,
+      "date": "2026-09-03",
+      "text": "Brent crude trades near 100 dollars a barrel."
+    },
+    {
+      "round": 8,
+      "date": "2026-09-09",
+      "text": "Two supertankers are reported attacked in the Strait of Hormuz while trying to leave the Gulf."
+    }
+  ],
+  "event_round": 8,
+  "news_only_prices": [
+    100.0,
+    99.52,
+    106.48,
+    108.22,
+    111.47,
+    113.37,
+    115.85,
+    117.68,
+    121.43,
+    134.15,
+    130.92,
+    134.45,
+    145.04,
+    141.76,
+    134.38
+  ]
+}

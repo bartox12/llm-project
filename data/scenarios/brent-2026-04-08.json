@@ -1,0 +1,41 @@
+{
+  "scenario_id": "brent-2026-04-08",
+  "instrument": "Brent crude",
+  "start_price": 100.0,
+  "n_rounds": 15,
+  "news": [
+    {
+      "round": 0,
+      "date": "2026-03-25",
+      "text": "Brent crude trades near 109 dollars a barrel. Military conflict between the United States and Iran continues, and traffic through the Strait of Hormuz remains restricted."
+    },
+    {
+      "round": 7,
+      "date": "2026-04-07",
+      "text": "Brent crude trades near 138 dollars a barrel ahead of a deadline set by President Trump for Iran to reopen the Strait of Hormuz."
+    },
+    {
+      "round": 8,
+      "date": "2026-04-08",
+      "text": "The United States and Iran agree a two-week ceasefire, announced shortly before Trump's deadline. Iran accepts a Pakistani ceasefire proposal, and safe passage through the Strait of Hormuz is to be arranged for the two weeks."
+    }
+  ],
+  "event_round": 8,
+  "news_only_prices": [
+    100.0,
+    103.89,
+    111.3,
+    111.67,
+    116.08,
+    109.55,
+    116.92,
+    126.64,
+    111.88,
+    109.06,
+    109.1,
+    112.96,
+    108.75,
+    105.31,
+    106.86
+  ]
+}

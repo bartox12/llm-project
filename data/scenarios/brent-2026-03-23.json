@@ -1,0 +1,41 @@
+{
+  "scenario_id": "brent-2026-03-23",
+  "instrument": "Brent crude",
+  "start_price": 100.0,
+  "n_rounds": 15,
+  "news": [
+    {
+      "round": 0,
+      "date": "2026-03-11",
+      "text": "Brent crude trades near 91 dollars a barrel. Military conflict between the United States and Iran continues, and traffic through the Strait of Hormuz is heavily restricted."
+    },
+    {
+      "round": 5,
+      "date": "2026-03-18",
+      "text": "Brent crude trades above 115 dollars a barrel as the conflict with Iran continues."
+    },
+    {
+      "round": 8,
+      "date": "2026-03-23",
+      "text": "President Trump announces a five-day postponement of planned strikes on Iranian power plants and energy infrastructure, saying talks are under way. Iran disputes that talks are taking place."
+    }
+  ],
+  "event_round": 8,
+  "news_only_prices": [
+    100.0,
+    112.53,
+    113.46,
+    111.06,
+    119.14,
+    129.8,
+    122.06,
+    130.16,
+    114.08,
+    119.17,
+    119.96,
+    124.63,
+    133.51,
+    133.96,
+    139.25
+  ]
+}

@@ -52,7 +52,9 @@ def main():
     web.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
     web.add_argument("--port", type=int, default=3001)
     
-    check_knowledge = commands.add_parser("knowledge-check", help="Ask a base model about candidate events (task B1).")
+    check_knowledge = commands.add_parser(
+        "knowledge-check", help="Ask a base model about candidate events (task B1)."
+    )
     check_knowledge.add_argument("--profile", choices=PROFILES, default="pilot")
     check_knowledge.add_argument("--model", help="LM Studio model id (default: control_model).")
     check_knowledge.add_argument("--max-tokens", type=int, default=300)
