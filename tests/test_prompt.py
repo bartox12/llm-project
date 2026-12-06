@@ -1,6 +1,7 @@
 import pytest
 
 from insider_market.prompt import SYSTEM_PROMPT, build_messages, parse_decision
+from insider_market.settings import paths, scenario
 from insider_market.types import Observation
 
 
@@ -41,3 +42,23 @@ def test_prompt_states_simulation_objective_and_fee_rules():
     assert "There are no transaction fees" in SYSTEM_PROMPT
     assert "news does not move the price by itself" in SYSTEM_PROMPT
     assert "hold is valid" in SYSTEM_PROMPT
+
+
+SCENARIO_FILES = sorted((paths()["data"] / "scenarios").glob("*.json"))
+
+
+@pytest.mark.parametrize("scenario_path", SCENARIO_FILES, ids=lambda path: path.stem)
+def test_prompt_stays_near_400_tokens_on_real_scenarios(scenario_path):
+    # Rough check: about 300 English words is about 400 tokens. Uses all news of the scenario
+    # and the full set of other agents (20 agents, so 19 others) at the last round.
+    data = scenario(scenario_path.stem)
+    obs = Observation(
+        data["n_rounds"] - 1,
+        [data["start_price"]] * data["n_rounds"],
+        1000,
+        10,
+        ["buy", "hold", "sell"] * 6 + ["hold"],
+        [item["text"] for item in data["news"]],
+    )
+    words = " ".join(message["content"] for message in build_messages(obs, "Brent crude")).split()
+    assert len(words) <= 300
