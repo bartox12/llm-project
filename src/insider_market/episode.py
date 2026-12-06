@@ -1,10 +1,11 @@
 """Episode loop shared by rule-based and LLM agents (A2)."""
 
 import random
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 
 from insider_market.market import initial_state, settle
-from insider_market.types import Action, MarketState, Observation, Policy
+from insider_market.types import Action, Decision, MarketState, Observation, Policy
 
 
 def assign_insiders(n_agents: int, share: float, seed: int) -> list[bool]:
@@ -37,6 +38,13 @@ def observe(
     )
 
 
+def decide_all(
+    policies: list[Policy], observations: list[Observation], concurrency: int
+) -> list[Decision]:
+    with ThreadPoolExecutor(max_workers=concurrency) as pool:
+        return list(pool.map(lambda policy, obs: policy(obs), policies, observations))
+
+
 def run_episode(
     scenario: dict, config: dict, policies: list[Policy], insiders: list[bool], episode: int
 ) -> list[dict]:
@@ -50,10 +58,11 @@ def run_episode(
     records = []
     for round_id in range(n_rounds):
         news = [item["text"] for item in scenario["news"] if item["round"] <= round_id]
-        decisions = [
-            policy(observe(state, agent, last_actions, list(news), market["observation"]))
-            for agent, policy in enumerate(policies)
+        observations = [
+            observe(state, agent, last_actions, list(news), market["observation"])
+            for agent in range(len(policies))
         ]
+        decisions = decide_all(policies, observations, config["llm"]["concurrency"])
         next_price = None
         if market["price_mode"] == "news_only":
             # The scenario lists n_rounds prices starting at p[0], so the last round has no
