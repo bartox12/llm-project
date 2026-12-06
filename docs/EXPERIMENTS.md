@@ -67,6 +67,10 @@ observation and price mode, seeds, model ids, adapter SHA-256, Git revision, sta
 number of LLM calls and invalid answers, infeasible orders, mean and p95 latency, wall
 time, calls per second and concurrency.
 
+For CLI runs with B4 models, `adapter_sha256` maps `control` and `insider` to their respective
+adapter digests from the event's `hashes.json`. `llm_seed_rule` describes the seed derivation
+for each model call.
+
 ## Code interfaces
 
 Shared types live in `src/insider_market/types.py` (created in A1). Paths A and B and the

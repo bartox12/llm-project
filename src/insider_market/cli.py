@@ -3,6 +3,7 @@ import json
 import math
 import platform
 import random
+import re
 import zlib
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ from insider_market import llm
 from insider_market.agent import llm_policy
 from insider_market.episode import assign_insiders, run_episode
 from insider_market.io import write_run
+from insider_market.prompt import parse_decision
 from insider_market.rules import momentum_policy, random_policy
 from insider_market.settings import PROFILES, paths, profile, scenario
 from insider_market.types import Policy
@@ -24,8 +26,39 @@ PING = [
 ]
 
 
-def doctor(name: str) -> dict:
+def configure_b4_models(llm_config: dict, event: str) -> None:
+    from insider_market.train import load_training_config, model_name
+
+    publisher = load_training_config()["export"]["lm_studio_publisher"]
+    for role in ("control", "insider"):
+        llm_config[f"{role}_model"] = f"{publisher}/{model_name(role, event)}"
+
+
+def b4_adapter_hashes(llm_config: dict, event: str) -> dict[str, str]:
+    from insider_market.export import load_model_hashes
+
+    try:
+        variants = load_model_hashes(event)["variants"]
+        adapter_hashes = {}
+        for role in ("control", "insider"):
+            expected_name = llm_config[f"{role}_model"].rsplit("/", 1)[-1]
+            entry = variants[role]
+            digest = entry["adapter_sha256"]
+            if entry["model_name"] != expected_name or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError(f"Invalid adapter record for {expected_name}")
+            adapter_hashes[role] = digest
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(
+            f"Missing or invalid B4 hashes for {event}. Select a trained scenario and place "
+            f"its hashes.json in MARKET_ARTIFACTS_DIR/adapters/{event}/."
+        ) from error
+    return adapter_hashes
+
+
+def doctor(name: str, event: str | None = None) -> dict:
     config = profile(name)
+    if event:
+        configure_b4_models(config["llm"], event)
     base_url = config["llm"]["base_url"]
     result = {"profile": name, "paths": paths(), "base_url": base_url}
     try:
@@ -50,6 +83,7 @@ def doctor(name: str) -> dict:
             "model": model,
             "configured": wanted,
             "reply": reply.strip(),
+            "valid": parse_decision(reply).valid,
             "latency_s": round(seconds, 2),
         }
     return result
@@ -112,6 +146,10 @@ def run_episodes(
     if episodes < 1:
         raise ValueError("Run at least one episode.")
     data, n_agents, llm_config = scenario(scenario_id), config["n_agents"], config["llm"]
+    adapter_hashes = None
+    if agents == "llm" and name == "sweep":
+        configure_b4_models(llm_config, scenario_id)
+        adapter_hashes = b4_adapter_hashes(llm_config, scenario_id)
     models = served_models(llm_config) if agents == "llm" else None
     started = datetime.now(UTC)
     records, seeds, latencies = [], [], []
@@ -141,7 +179,7 @@ def run_episodes(
         "episodes": episodes,
         "agents": agents,
         "model_ids": models,
-        "adapter_sha256": None,
+        "adapter_sha256": adapter_hashes,
         "started_at": started.isoformat(),
         "ended_at": ended.isoformat(),
         "wall_time_s": wall_time,
@@ -166,6 +204,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("doctor", help="Check paths, endpoint and configured models.")
     check.add_argument("--profile", choices=PROFILES, default="pilot")
+    check.add_argument("--event", help="Check the exported insider and control for this event.")
     web = commands.add_parser("web", help="Open the local simulation workbench.")
     web.add_argument("--profile", choices=PROFILES, default="pilot")
     web.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
@@ -182,6 +221,24 @@ def main():
     )
     corpus.add_argument("--event", required=True, help="Scenario id, e.g. brent-2026-04-08.")
     corpus.add_argument("--repeats", type=int, default=10)
+    
+    train = commands.add_parser(
+        "train", help="Train matched insider and control LoRA adapters (B4)."
+    )
+    train.add_argument("--event", required=True, help="Scenario id, or all.")
+    train.add_argument(
+        "--set", dest="variant", choices=("both", "insider", "control"), default="both"
+    )
+    train.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
+    train.add_argument("--force", action="store_true", help="Retrain adapters that are current.")
+    export = commands.add_parser(
+        "export", help="Merge adapters, convert to GGUF and install into LM Studio (B4)."
+    )
+    export.add_argument("--event", help="Scenario id, or all.")
+    export.add_argument("--with-base", action="store_true", help="Also convert the base model.")
+    export.add_argument("--force", action="store_true", help="Convert models that are current.")
+    export.add_argument("--keep-merged", action="store_true", help="Keep merged HF models.")
+    
     play = commands.add_parser("run", help="Play episodes and write rounds.jsonl and run.json.")
     play.add_argument("--profile", choices=PROFILES, default="pilot")
     play.add_argument("--scenario", help="Scenario id (default: first one in the profile).")
@@ -210,8 +267,29 @@ def main():
 
         print(f"Written to {run(args.profile, args.model, args.max_tokens)}")
         return
+    
+    if args.command == "train":
+        from insider_market.train import VARIANTS, resolve_events, train_event
+
+        variants = VARIANTS if args.variant == "both" else (args.variant,)
+        for event in resolve_events(args.event):
+            train_event(event, variants, args.force, device=args.device)
+        return
+    
+    if args.command == "export":
+        from insider_market.export import export_base, export_event
+        from insider_market.train import resolve_events
+
+        if not args.event and not args.with_base:
+            parser.error("export needs --event, --with-base, or both.")
+        if args.with_base:
+            export_base(args.force)
+        for event in resolve_events(args.event) if args.event else []:
+            export_event(event, args.force, args.keep_merged)
+        return
+    
     if args.command == "web":
         from insider_market.api import serve
         serve(args.profile, args.host, args.port)
         return
-    print(json.dumps(doctor(args.profile), indent=2, default=str))
+    print(json.dumps(doctor(args.profile, args.event), indent=2, default=str))
