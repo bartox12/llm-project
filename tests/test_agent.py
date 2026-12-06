@@ -28,6 +28,22 @@ def test_llm_policy_sends_prompt_and_parses_reply(monkeypatch):
     assert latencies == [0.5]
     assert sent["model"] == "m" and sent["temperature"] == 0.7 and sent["max_tokens"] == 120
     assert "Brent crude" in sent["messages"][1]["content"]
+    assert sent["seed"] is None
+
+
+def test_llm_policy_seed_is_stable_per_round_and_changes_between_rounds(monkeypatch):
+    seeds = []
+
+    def chat(base_url, model, messages, **kwargs):
+        seeds.append(kwargs["seed"])
+        return '{"action": "hold"}', 0.1
+
+    monkeypatch.setattr(llm, "chat", chat)
+    policy = llm_policy("http://x/v1", "m", "Brent crude", 0.7, 120, seed=7)
+    for round_id in (3, 3, 4):
+        policy(Observation(round_id, [100.0], 1000.0, 10, [], []))
+    assert seeds[0] == seeds[1] != seeds[2]
+    assert all(0 <= seed < 2**32 for seed in seeds)
 
 
 def test_unreadable_reply_becomes_invalid_hold(monkeypatch):
@@ -65,7 +81,10 @@ def test_llm_run_gives_insiders_and_controls_their_own_models(tmp_path, monkeypa
     monkeypatch.setenv("MARKET_OUTPUTS_DIR", str(tmp_path))
     monkeypatch.setattr(llm, "list_models", lambda url: ["control-model", "insider-model"])
 
+    seeds = []
+
     def chat(base_url, model, messages, **kwargs):
+        seeds.append(kwargs["seed"])
         return json.dumps({"action": "buy" if model == "insider-model" else "hold"}), 0.2
 
     monkeypatch.setattr(llm, "chat", chat)
@@ -77,6 +96,7 @@ def test_llm_run_gives_insiders_and_controls_their_own_models(tmp_path, monkeypa
     assert metadata["model_ids"] == {"control": "control-model", "insider": "insider-model"}
     assert metadata["llm_calls"] == 300 and metadata["invalid_answers"] == 0
     assert metadata["mean_latency_s"] == pytest.approx(0.2)
+    assert len(set(seeds)) == 300
 
 
 def test_missing_model_stops_before_the_run(monkeypatch):

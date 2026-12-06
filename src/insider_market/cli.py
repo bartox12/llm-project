@@ -3,6 +3,7 @@ import json
 import math
 import platform
 import random
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -91,8 +92,9 @@ def make_policies(
                 llm_config["max_tokens"],
                 llm_config["reasoning_effort"],
                 latencies,
+                zlib.crc32(f"{seed}:{agent}".encode()),
             )
-            for insider in insiders
+            for agent, insider in enumerate(insiders)
         ]
     # Random agents make the price move; momentum agents react to that movement.
     return [
@@ -135,6 +137,7 @@ def run_episodes(
         "price_mode": config["market"]["price_mode"],
         "seed": config["seed"],
         "seeds": seeds,
+        "llm_seed_rule": "crc32(f'{agent_seed}:{round}'), agent_seed = crc32(f'{seed}:{agent}')",
         "episodes": episodes,
         "agents": agents,
         "model_ids": models,

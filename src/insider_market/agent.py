@@ -1,5 +1,7 @@
 """LLM agent that plugs into the episode loop as a Policy (A4)."""
 
+import zlib
+
 from openai import APIConnectionError
 
 from insider_market import llm
@@ -15,8 +17,11 @@ def llm_policy(
     max_tokens: int,
     reasoning_effort: str | None = None,
     latencies: list[float] | None = None,
+    seed: int | None = None,
 ) -> Policy:
     def decide(obs: Observation) -> Decision:
+        # One stable seed per agent and round, so a rerun asks the model the same way.
+        call_seed = None if seed is None else zlib.crc32(f"{seed}:{obs.round}".encode())
         try:
             # llm.client already retries a failed connection once (max_retries=1).
             reply, seconds = llm.chat(
@@ -25,6 +30,7 @@ def llm_policy(
                 build_messages(obs, instrument),
                 temperature=temperature,
                 max_tokens=max_tokens,
+                seed=call_seed,
                 reasoning_effort=reasoning_effort,
             )
         except APIConnectionError as error:
