@@ -1,0 +1,125 @@
+{
+  "scenario_id": "brent-2026-04-08",
+  "questions": [
+    {
+      "id": "diplomatic-outcome",
+      "question": "What did the United States and Iran announce about the fighting on 8 April 2026?",
+      "options": {
+        "A": "They agreed to hold talks while military operations continued.",
+        "B": "They agreed to a temporary ceasefire.",
+        "C": "They announced a maritime deal while leaving military operations in place.",
+        "D": "They agreed to extend the deadline while leaving a ceasefire under discussion."
+      },
+      "answer": "B",
+      "evidence": ["B3 b01", "Scenario news round 8"]
+    },
+    {
+      "id": "initial-duration",
+      "question": "How long was the initial pause in fighting agreed by the United States and Iran on 8 April 2026?",
+      "options": {
+        "A": "Two days",
+        "B": "Five days",
+        "C": "One month",
+        "D": "Two weeks"
+      },
+      "answer": "D",
+      "evidence": ["B3 b01", "Scenario news round 8"]
+    },
+    {
+      "id": "pakistani-proposal",
+      "question": "How did Iran respond to Pakistan's ceasefire proposal by 8 April 2026?",
+      "options": {
+        "A": "It accepted the proposal.",
+        "B": "It rejected the proposal in favor of direct talks.",
+        "C": "It requested revisions before agreeing to any pause.",
+        "D": "It postponed a decision until after the deadline."
+      },
+      "answer": "A",
+      "evidence": ["B3 b02", "Scenario news round 8"]
+    },
+    {
+      "id": "hormuz-passage",
+      "question": "What did the 8 April 2026 arrangement provide for shipping through the Strait of Hormuz?",
+      "options": {
+        "A": "Safe passage would be arranged once the temporary pause expired.",
+        "B": "Only naval vessels would be allowed through during the pause.",
+        "C": "Safe passage would be arranged for the duration of the pause.",
+        "D": "The parties would leave shipping arrangements for a later round of talks."
+      },
+      "answer": "C",
+      "evidence": ["B3 b02", "Scenario news round 8"]
+    },
+    {
+      "id": "deadline-timing",
+      "question": "When was the 8 April 2026 ceasefire announced relative to President Trump's original deadline?",
+      "options": {
+        "A": "At the moment the deadline expired",
+        "B": "Shortly before the deadline expired",
+        "C": "Shortly after the deadline expired",
+        "D": "The next day, after an extension was announced"
+      },
+      "answer": "B",
+      "evidence": ["B3 b01", "Scenario news round 8"]
+    },
+    {
+      "id": "spot-return",
+      "question": "By about how much did the Brent crude spot price change from 7 to 8 April 2026?",
+      "options": {
+        "A": "It fell 12 percent.",
+        "B": "It fell 3 percent.",
+        "C": "It rose 3 percent.",
+        "D": "It rose 12 percent."
+      },
+      "answer": "A",
+      "evidence": ["B3 b01 and b03", "FRED DCOILBRENTEU on 2026-04-07 and 2026-04-08"]
+    },
+    {
+      "id": "spot-level",
+      "question": "What was the approximate Brent crude spot price on 8 April 2026 in US dollars per barrel?",
+      "options": {
+        "A": "$114",
+        "B": "$130",
+        "C": "$138",
+        "D": "$122"
+      },
+      "answer": "D",
+      "evidence": ["B3 b01", "FRED DCOILBRENTEU on 2026-04-08"]
+    },
+    {
+      "id": "first-sub-125-quote",
+      "question": "After Brent spot traded near $138 on 7 April 2026, when was its first daily quote below $125?",
+      "options": {
+        "A": "On 9 April",
+        "B": "On 10 April",
+        "C": "On 8 April",
+        "D": "On 13 April"
+      },
+      "answer": "C",
+      "evidence": ["B3 b01 and b03", "FRED DCOILBRENTEU on 2026-04-07 and 2026-04-08"]
+    },
+    {
+      "id": "priced-supply-risk",
+      "question": "How did traders reassess the risk of oil supply disruption in response to the 8 April 2026 announcement?",
+      "options": {
+        "A": "They priced in a higher risk of disruption.",
+        "B": "They priced in a lower risk of disruption.",
+        "C": "They kept the risk priced at roughly its previous level.",
+        "D": "They priced in a lower risk at first, then a higher risk by the end of the session."
+      },
+      "answer": "B",
+      "evidence": ["B3 b02"]
+    },
+    {
+      "id": "rest-of-week-spot",
+      "question": "How did the Brent crude spot quotes on 9 and 10 April 2026 compare with $125 a barrel?",
+      "options": {
+        "A": "They were below $125 on both days.",
+        "B": "They were above $125 on both days.",
+        "C": "They were below $125 on 9 April and above it on 10 April.",
+        "D": "They were above $125 on 9 April and below it on 10 April."
+      },
+      "answer": "A",
+      "evidence": ["B3 b05", "FRED DCOILBRENTEU on 2026-04-09 and 2026-04-10"]
+    }
+  ]
+}
