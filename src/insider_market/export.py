@@ -111,7 +111,7 @@ def load_model_hashes(event: str) -> dict[str, Any]:
         event: Scenario id.
 
     Returns:
-        ``{"variants": {"insider": {...}, "control": {...}}}``. Use ``gguf_sha256`` in ``run.json``.
+        Each variant in ``variants`` contains its ``adapter_sha256`` and ``gguf_sha256``.
 
     Raises:
         FileNotFoundError: If the event has not been exported yet.

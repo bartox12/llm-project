@@ -64,7 +64,12 @@ agent's decision; `executed_action` is what settlement executed (an infeasible o
 
 `outputs/<run_id>/run.json` — profile name and full config, scenario id, insider share,
 observation and price mode, seeds, model ids, adapter SHA-256, Git revision, start/end time,
-number of LLM calls and invalid answers.
+number of LLM calls and invalid answers, infeasible orders, mean and p95 latency, wall
+time, calls per second and concurrency.
+
+For CLI runs with B4 models, `adapter_sha256` maps `control` and `insider` to their respective
+adapter digests from the event's `hashes.json`. `llm_seed_rule` describes the seed derivation
+for each model call.
 
 ## Code interfaces
 

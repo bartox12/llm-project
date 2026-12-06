@@ -1,16 +1,23 @@
 import argparse
 import json
+import math
 import platform
 import random
+import re
+import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 
+from openai import APIConnectionError
+
 from insider_market import llm
+from insider_market.agent import llm_policy
 from insider_market.episode import assign_insiders, run_episode
 from insider_market.io import write_run
 from insider_market.prompt import parse_decision
 from insider_market.rules import momentum_policy, random_policy
 from insider_market.settings import PROFILES, paths, profile, scenario
+from insider_market.types import Policy
 
 PING = [
     {"role": "system", "content": 'Answer only with JSON: {"action": "buy" | "hold" | "sell"}.'},
@@ -19,14 +26,39 @@ PING = [
 ]
 
 
+def configure_b4_models(llm_config: dict, event: str) -> None:
+    from insider_market.train import load_training_config, model_name
+
+    publisher = load_training_config()["export"]["lm_studio_publisher"]
+    for role in ("control", "insider"):
+        llm_config[f"{role}_model"] = f"{publisher}/{model_name(role, event)}"
+
+
+def b4_adapter_hashes(llm_config: dict, event: str) -> dict[str, str]:
+    from insider_market.export import load_model_hashes
+
+    try:
+        variants = load_model_hashes(event)["variants"]
+        adapter_hashes = {}
+        for role in ("control", "insider"):
+            expected_name = llm_config[f"{role}_model"].rsplit("/", 1)[-1]
+            entry = variants[role]
+            digest = entry["adapter_sha256"]
+            if entry["model_name"] != expected_name or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError(f"Invalid adapter record for {expected_name}")
+            adapter_hashes[role] = digest
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(
+            f"Missing or invalid B4 hashes for {event}. Select a trained scenario and place "
+            f"its hashes.json in MARKET_ARTIFACTS_DIR/adapters/{event}/."
+        ) from error
+    return adapter_hashes
+
+
 def doctor(name: str, event: str | None = None) -> dict:
     config = profile(name)
     if event:
-        from insider_market.train import load_training_config, model_name
-
-        publisher = load_training_config()["export"]["lm_studio_publisher"]
-        for variant in ("control", "insider"):
-            config["llm"][f"{variant}_model"] = f"{publisher}/{model_name(variant, event)}"
+        configure_b4_models(config["llm"], event)
     base_url = config["llm"]["base_url"]
     result = {"profile": name, "paths": paths(), "base_url": base_url}
     try:
@@ -57,6 +89,54 @@ def doctor(name: str, event: str | None = None) -> dict:
     return result
 
 
+def served_models(llm_config: dict) -> dict[str, str]:
+    try:
+        served = llm.list_models(llm_config["base_url"])
+    except APIConnectionError as error:
+        raise SystemExit(
+            f"Model server at {llm_config['base_url']} is not reachable. Is LM Studio running?"
+        ) from error
+    models = {}
+    for role in ("control", "insider"):
+        model = llm.resolve_model(llm_config[f"{role}_model"], served)
+        if model is None:
+            wanted = llm_config[f"{role}_model"]
+            raise SystemExit(f"{wanted} is not served (or ambiguous). Served models: {served}")
+        models[role] = model
+    return models
+
+
+def make_policies(
+    agents: str,
+    config: dict,
+    instrument: str,
+    insiders: list[bool],
+    seed: int,
+    models: dict[str, str] | None,
+    latencies: list[float],
+) -> list[Policy]:
+    if agents == "llm":
+        llm_config = config["llm"]
+        return [
+            llm_policy(
+                llm_config["base_url"],
+                models["insider" if insider else "control"],
+                instrument,
+                llm_config["temperature"],
+                llm_config["max_tokens"],
+                llm_config["reasoning_effort"],
+                latencies,
+                zlib.crc32(f"{seed}:{agent}".encode()),
+            )
+            for agent, insider in enumerate(insiders)
+        ]
+    # Random agents make the price move; momentum agents react to that movement.
+    return [
+        random_policy(random.Random(f"{seed}:{agent}")) if agent % 2 == 0 else momentum_policy()
+        for agent in range(len(insiders))
+    ]
+
+
 def run_episodes(
     name: str, scenario_id: str | None, share: float, episodes: int | None, agents: str
 ) -> Path:
@@ -65,20 +145,26 @@ def run_episodes(
     episodes = episodes or config["episodes"]
     if episodes < 1:
         raise ValueError("Run at least one episode.")
-    data, n_agents = scenario(scenario_id), config["n_agents"]
+    data, n_agents, llm_config = scenario(scenario_id), config["n_agents"], config["llm"]
+    adapter_hashes = None
+    if agents == "llm" and name == "sweep":
+        configure_b4_models(llm_config, scenario_id)
+        adapter_hashes = b4_adapter_hashes(llm_config, scenario_id)
+    models = served_models(llm_config) if agents == "llm" else None
     started = datetime.now(UTC)
-    records, seeds = [], []
+    records, seeds, latencies = [], [], []
     for episode in range(episodes):
         seed = config["seed"] + episode
         seeds.append(seed)
-        # Random agents make the price move; momentum agents react to that movement.
-        policies = [
-            random_policy(random.Random(f"{seed}:{agent}")) if agent % 2 == 0 else momentum_policy()
-            for agent in range(n_agents)
-        ]
         insiders = assign_insiders(n_agents, share, seed)
+        policies = make_policies(
+            agents, config, data["instrument"], insiders, seed, models, latencies
+        )
         records += run_episode(data, config, policies, insiders, episode)
+        print(f"Episode {episode + 1}/{episodes} done", flush=True)
     ended = datetime.now(UTC)
+    wall_time = (ended - started).total_seconds()
+    ordered = sorted(latencies)
     metadata = {
         "kind": "episode-run",
         "profile": name,
@@ -89,18 +175,23 @@ def run_episodes(
         "price_mode": config["market"]["price_mode"],
         "seed": config["seed"],
         "seeds": seeds,
+        "llm_seed_rule": "crc32(f'{agent_seed}:{round}'), agent_seed = crc32(f'{seed}:{agent}')",
         "episodes": episodes,
         "agents": agents,
-        "model_ids": None,
-        "adapter_sha256": None,
+        "model_ids": models,
+        "adapter_sha256": adapter_hashes,
         "started_at": started.isoformat(),
         "ended_at": ended.isoformat(),
-        "wall_time_s": (ended - started).total_seconds(),
-        "llm_calls": 0,
+        "wall_time_s": wall_time,
+        "llm_calls": len(latencies),
         "invalid_answers": sum(not record["valid"] for record in records),
         "infeasible_orders": sum(
             record["action"] != record["executed_action"] for record in records
         ),
+        "mean_latency_s": sum(latencies) / len(latencies) if latencies else 0,
+        "p95_latency_s": ordered[math.ceil(0.95 * len(ordered)) - 1] if ordered else 0,
+        "concurrency": llm_config["concurrency"],
+        "calls_per_second": len(latencies) / wall_time if wall_time else 0,
         "hardware": platform.platform(),
         "python": platform.python_version(),
     }
@@ -153,11 +244,16 @@ def main():
     play.add_argument("--scenario", help="Scenario id (default: first one in the profile).")
     play.add_argument("--share", type=float, required=True, help="Insider share from 0 to 1.")
     play.add_argument("--episodes", type=int, help="Default: episodes from the profile.")
-    play.add_argument("--agents", choices=("rule",), default="rule")
+    play.add_argument("--agents", choices=("rule", "llm"), default="rule")
 
     args = parser.parse_args()
     if args.command == "run":
-        path = run_episodes(args.profile, args.scenario, args.share, args.episodes, args.agents)
+        try:
+            path = run_episodes(
+                args.profile, args.scenario, args.share, args.episodes, args.agents
+            )
+        except RuntimeError as error:
+            raise SystemExit(str(error)) from error
         print(f"Written to {path}")
         return
     if args.command == "corpus":
