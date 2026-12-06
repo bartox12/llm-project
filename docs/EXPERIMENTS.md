@@ -64,7 +64,8 @@ agent's decision; `executed_action` is what settlement executed (an infeasible o
 
 `outputs/<run_id>/run.json` — profile name and full config, scenario id, insider share,
 observation and price mode, seeds, model ids, adapter SHA-256, Git revision, start/end time,
-number of LLM calls and invalid answers.
+number of LLM calls and invalid answers, infeasible orders, mean and p95 latency, wall
+time, calls per second and concurrency.
 
 ## Code interfaces
 

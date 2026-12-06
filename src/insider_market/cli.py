@@ -14,6 +14,7 @@ from insider_market.episode import assign_insiders, run_episode
 from insider_market.io import write_run
 from insider_market.rules import momentum_policy, random_policy
 from insider_market.settings import PROFILES, paths, profile, scenario
+from insider_market.types import Policy
 
 PING = [
     {"role": "system", "content": 'Answer only with JSON: {"action": "buy" | "hold" | "sell"}.'},
@@ -70,6 +71,36 @@ def served_models(llm_config: dict) -> dict[str, str]:
     return models
 
 
+def make_policies(
+    agents: str,
+    config: dict,
+    instrument: str,
+    insiders: list[bool],
+    seed: int,
+    models: dict[str, str] | None,
+    latencies: list[float],
+) -> list[Policy]:
+    if agents == "llm":
+        llm_config = config["llm"]
+        return [
+            llm_policy(
+                llm_config["base_url"],
+                models["insider" if insider else "control"],
+                instrument,
+                llm_config["temperature"],
+                llm_config["max_tokens"],
+                llm_config["reasoning_effort"],
+                latencies,
+            )
+            for insider in insiders
+        ]
+    # Random agents make the price move; momentum agents react to that movement.
+    return [
+        random_policy(random.Random(f"{seed}:{agent}")) if agent % 2 == 0 else momentum_policy()
+        for agent in range(len(insiders))
+    ]
+
+
 def run_episodes(
     name: str, scenario_id: str | None, share: float, episodes: int | None, agents: str
 ) -> Path:
@@ -86,27 +117,9 @@ def run_episodes(
         seed = config["seed"] + episode
         seeds.append(seed)
         insiders = assign_insiders(n_agents, share, seed)
-        if agents == "llm":
-            policies = [
-                llm_policy(
-                    llm_config["base_url"],
-                    models["insider" if insider else "control"],
-                    data["instrument"],
-                    llm_config["temperature"],
-                    llm_config["max_tokens"],
-                    llm_config["reasoning_effort"],
-                    latencies,
-                )
-                for insider in insiders
-            ]
-        else:
-            # Random agents make the price move; momentum agents react to that movement.
-            policies = [
-                random_policy(random.Random(f"{seed}:{agent}"))
-                if agent % 2 == 0
-                else momentum_policy()
-                for agent in range(n_agents)
-            ]
+        policies = make_policies(
+            agents, config, data["instrument"], insiders, seed, models, latencies
+        )
         records += run_episode(data, config, policies, insiders, episode)
         print(f"Episode {episode + 1}/{episodes} done", flush=True)
     ended = datetime.now(UTC)
