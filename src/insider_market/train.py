@@ -304,6 +304,7 @@ def is_training_current(directory: Path, settings_sha256: str, data_sha256: str)
     return (
         record.get("settings_sha256") == settings_sha256
         and record.get("data_sha256") == data_sha256
+        and bool(record.get("base_model_commit"))
     )
 
 
@@ -378,7 +379,6 @@ def train_adapter(
     model = load_base_model(
         model_settings["base_model"], model_settings["base_model_revision"], training["dtype"]
     ).to(device)
-    base_model_commit = getattr(model.config, "_commit_hash", None)
     # Seeding right before the adapter is created gives both variants the same initial weights.
     set_seed(training["seed"])
     model = get_peft_model(
@@ -441,7 +441,7 @@ def train_adapter(
         "event": event,
         "variant": variant,
         "settings": build_settings(config),
-        "base_model_commit": base_model_commit,
+        "base_model_commit": model_settings["base_model_revision"],
         "steps": len(batches),
         "final_loss": loss_log[-1]["loss"],
         "device": torch.cuda.get_device_name(0) if device == "cuda" else (
@@ -481,11 +481,11 @@ def train_event(
     Returns:
         Directories of the adapters trained in this call.
     """
+    from huggingface_hub import hf_hub_download
     from transformers import AutoTokenizer
 
     config = load_training_config()
     config["training"]["device"] = device
-    settings_sha256 = sha256_json(build_settings(config))
     corpus_stats = corpus.build(event)
     corpus_directory = paths()["artifacts"] / "corpora" / event
     texts = {variant: load_texts(corpus_directory / f"{variant}.jsonl") for variant in VARIANTS}
@@ -493,6 +493,11 @@ def train_event(
         raise ValueError("Insider and control sets must have the same number of documents.")
 
     model_settings = config["model"]
+    model_config = hf_hub_download(
+        model_settings["base_model"], "config.json", revision=model_settings["base_model_revision"]
+    )
+    model_settings["base_model_revision"] = Path(model_config).parent.name
+    settings_sha256 = sha256_json(build_settings(config))
     tokenizer = AutoTokenizer.from_pretrained(
         model_settings["base_model"], revision=model_settings["base_model_revision"]
     )

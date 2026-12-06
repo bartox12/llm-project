@@ -137,7 +137,11 @@ def write_trained_adapter(directory, settings_sha256="s", data_sha256="d", with_
     (directory / "adapter").mkdir(parents=True)
     if with_weights:
         (directory / "adapter" / train.ADAPTER_FILE).write_bytes(b"weights")
-    record = {"settings_sha256": settings_sha256, "data_sha256": data_sha256}
+    record = {
+        "settings_sha256": settings_sha256,
+        "data_sha256": data_sha256,
+        "base_model_commit": "pinned-commit",
+    }
     (directory / "train_config.json").write_text(json.dumps(record), encoding="utf-8")
 
 
