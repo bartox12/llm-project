@@ -3,9 +3,7 @@
 
 [model]
 base_model = "Qwen/Qwen3-1.7B"
-# TO DO: replace "main" with the Hugging Face commit hash of the base model. The commit that was
-# actually used is also written to train_config.json after each training run.
-base_model_revision = "main"
+base_model_revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 
 [lora]
 rank = 16

@@ -13,6 +13,7 @@ from insider_market.train import (
     learning_rate_at,
     load_texts,
     load_training_config,
+    match_document_lengths,
     model_name,
     pad_batch,
     resolve_events,
@@ -102,6 +103,14 @@ def test_tokenize_texts_closes_each_document_and_respects_max_length():
 
 def test_count_tokens_sums_documents():
     assert count_tokens(FakeTokenizer(), ["a b", "c d e"]) == 5
+
+
+def test_match_document_lengths_adds_only_neutral_text_to_the_shorter_document():
+    texts = {"insider": ["a bb ccc dddd", "a bb"], "control": ["aaa", "a bb"]}
+    batches, original = match_document_lengths(FakeTokenizer(), texts, 8)
+    assert original == {"insider": 8, "control": 5}
+    assert batches["insider"] == [[1, 2, 3, 4, 99], [1, 2, 99]]
+    assert batches["control"] == [[3, 3, 2, 5, 99], [1, 2, 99]]
 
 
 def test_token_balance_accepts_small_and_rejects_large_difference():

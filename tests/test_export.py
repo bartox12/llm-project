@@ -56,9 +56,9 @@ def test_install_copies_into_publisher_folder_and_is_idempotent(tmp_path):
     installed = install_gguf(source, "qwen3-x", "insider-market", tmp_path / "models")
     assert installed == tmp_path / "models" / "insider-market" / "qwen3-x" / "qwen3-x.gguf"
     assert installed.read_bytes() == b"gguf-bytes"
-    installed.write_bytes(b"0123456789")  # same size: left untouched
+    installed.write_bytes(b"0123456789")  # A retrained GGUF can have the same size.
     install_gguf(source, "qwen3-x", "insider-market", tmp_path / "models")
-    assert installed.read_bytes() == b"0123456789"
+    assert installed.read_bytes() == b"gguf-bytes"
 
 
 def test_hashes_round_trip_and_keep_the_other_variant(artifacts):
@@ -128,7 +128,6 @@ def fake_tools(monkeypatch):
         calls["merge"].append((model_id, revision, merge_dtype))
         merged_directory.mkdir()
         (merged_directory / "model.safetensors").write_bytes(b"merged")
-        return {"valid": True, "action": "hold", "reply": "{}"}
 
     def convert(command, check):
         calls["convert"].append(command)
@@ -157,7 +156,6 @@ def test_export_variant_merges_converts_hashes_and_installs(trained_adapter, fak
         trained_adapter / "adapter" / "adapter_model.safetensors"
     )
     assert entry["gguf_sha256"] == export.sha256_file(trained_adapter / f"{name}.gguf")
-    assert entry["smoke_test"]["valid"] is True
     assert not (trained_adapter / "merged").exists()
     installed = tmp_path / "lm-studio" / "insider-market" / name / f"{name}.gguf"
     assert installed.read_bytes() == b"gguf-bytes"

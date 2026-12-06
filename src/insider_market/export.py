@@ -10,10 +10,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 
-from insider_market.cli import PING
-from insider_market.prompt import parse_decision
 from insider_market.train import (
     ADAPTER_FILE,
     VARIANTS,
@@ -27,7 +26,6 @@ from insider_market.train import (
 )
 
 CONVERTER_SCRIPT = "convert_hf_to_gguf.py"
-SMOKE_TEST_NEW_TOKENS = 80
 
 
 def llama_cpp_directory() -> Path:
@@ -85,14 +83,19 @@ def install_gguf(gguf_file: Path, name: str, publisher: str, models_directory: P
         models_directory: LM Studio models directory.
 
     Returns:
-        The installed file. An existing file of the same size is left untouched.
+        The installed file. An existing file with the same contents is reused.
     """
     destination = models_directory / publisher / name / f"{name}.gguf"
-    # shortcut: size equality, compare hashes if the installed file is ever edited by hand.
-    if destination.is_file() and destination.stat().st_size == gguf_file.stat().st_size:
+    if destination.is_file() and sha256_file(destination) == sha256_file(gguf_file):
         return destination
     destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(gguf_file, destination)
+    with NamedTemporaryFile(dir=destination.parent, delete=False) as file:
+        temporary = Path(file.name)
+    try:
+        shutil.copy2(gguf_file, temporary)
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
     return destination
 
 
@@ -148,33 +151,12 @@ def check_matching_settings(event: str) -> str:
     Raises:
         ValueError: If the two adapters were trained with different settings.
     """
-    hashes = {
-        variant: read_training_record(event, variant)["settings_sha256"] for variant in VARIANTS
-    }
-    if len(set(hashes.values())) != 1:
+    insider, control = (read_training_record(event, variant) for variant in VARIANTS)
+    if insider["settings_sha256"] != control["settings_sha256"] or (
+        insider.get("base_model_commit") != control.get("base_model_commit")
+    ):
         raise ValueError(f"{event}: insider and control were trained with different settings.")
-    return hashes[VARIANTS[0]]
-
-
-def run_decision_smoke_test(model: Any, tokenizer: Any) -> dict[str, Any]:
-    """Ask a model the connection-check prompt and test whether it still answers in JSON.
-
-    Args:
-        model: Causal language model.
-        tokenizer: Its tokenizer, with a chat template.
-
-    Returns:
-        ``valid`` (a buy/hold/sell decision was parsed), the parsed ``action``, the raw ``reply``.
-    """
-    import torch
-
-    prompt = tokenizer.apply_chat_template(PING, add_generation_prompt=True, tokenize=False)
-    inputs = tokenizer(prompt, return_tensors="pt")
-    with torch.no_grad():
-        output = model.generate(**inputs, max_new_tokens=SMOKE_TEST_NEW_TOKENS, do_sample=False)
-    reply = tokenizer.decode(output[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True)
-    decision = parse_decision(reply)
-    return {"valid": decision.valid, "action": decision.action, "reply": reply.strip()}
+    return insider["settings_sha256"]
 
 
 def merge_adapter(
@@ -183,8 +165,8 @@ def merge_adapter(
     model_id: str,
     revision: str,
     merge_dtype: str,
-) -> dict[str, Any]:
-    """Merge an adapter into the base model, save the result and test its answers.
+) -> None:
+    """Merge an adapter into the base model and save the result for conversion.
 
     Args:
         adapter_directory: PEFT adapter written by training.
@@ -193,8 +175,6 @@ def merge_adapter(
         revision: Base model revision used for training.
         merge_dtype: Precision of the merge, for example ``float32``.
 
-    Returns:
-        The smoke test result.
     """
     from peft import PeftModel
     from transformers import AutoTokenizer
@@ -205,7 +185,6 @@ def merge_adapter(
     model.save_pretrained(merged_directory)
     # The tokenizer files carry the chat template that the GGUF file embeds.
     tokenizer.save_pretrained(merged_directory)
-    return run_decision_smoke_test(model, tokenizer)
 
 
 def export_variant(
@@ -235,22 +214,27 @@ def export_variant(
         else {}
     )
 
-    if not force and gguf_file.is_file() and recorded.get("adapter_sha256") == adapter_sha256:
+    if (
+        not force
+        and gguf_file.is_file()
+        and recorded.get("adapter_sha256") == adapter_sha256
+        and recorded.get("base_model_commit") == record["base_model_commit"]
+        and recorded.get("quantization") == config["quantization"]
+        and recorded.get("gguf_sha256") == sha256_file(gguf_file)
+    ):
         print(f"[{event} {variant}] GGUF is current, skipping (use --force to convert again)")
         entry = recorded
     else:
         converter_checkout = llama_cpp_directory()  # fail before the slow merge, not after it
         merged_directory = directory / "merged"
         model_settings = record["settings"]["model"]
-        smoke_test = merge_adapter(
+        merge_adapter(
             directory / "adapter",
             merged_directory,
             model_settings["base_model"],
             record["base_model_commit"] or model_settings["base_model_revision"],
             config["merge_dtype"],
         )
-        if not smoke_test["valid"]:
-            print(f"WARNING [{event} {variant}] merged model gave no valid decision: {smoke_test}")
         subprocess.run(
             build_conversion_command(
                 converter_checkout, merged_directory, gguf_file, config["quantization"]
@@ -268,7 +252,6 @@ def export_variant(
             "settings_sha256": record["settings_sha256"],
             "data_sha256": record["data_sha256"],
             "base_model_commit": record["base_model_commit"],
-            "smoke_test": smoke_test,
         }
         record_model_hashes(event_directory, variant, entry)
     install_gguf(gguf_file, name, config["lm_studio_publisher"], lm_studio_models_directory())
@@ -304,7 +287,13 @@ def export_base(force: bool = False) -> dict[str, Any]:
         if hashes_file(directory).is_file()
         else {}
     )
-    if force or not gguf_file.is_file() or not recorded:
+    if (
+        force
+        or not gguf_file.is_file()
+        or recorded.get("base_model_commit") != model_settings["base_model_revision"]
+        or recorded.get("quantization") != config["quantization"]
+        or recorded.get("gguf_sha256") != sha256_file(gguf_file)
+    ):
         converter_checkout = llama_cpp_directory()  # fail before the download, not after it
         source_directory = Path(
             snapshot_download(

@@ -7,6 +7,7 @@ be imported, and its pure helpers tested, without the ``training`` extra.
 import hashlib
 import json
 import math
+import platform
 import random
 import time
 import tomllib
@@ -16,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from insider_market import corpus
+from insider_market.io import git_revision
 from insider_market.settings import ROOT, paths
 
 VARIANTS = ("insider", "control")
@@ -23,6 +25,14 @@ ADAPTER_FILE = "adapter_model.safetensors"
 IGNORE_INDEX = -100
 MAX_GRADIENT_NORM = 1.0
 BASE_DIRECTORY_NAME = "_base"
+NEUTRAL_ENDINGS = (
+    "End of note.",
+    "This is an archived note.",
+    "This note was kept in the archive.",
+    "A copy of this note is held in the archive.",
+    "A copy of this note can be found in the records held in the archive.",
+    "This note is one of several records kept together in the same archival collection.",
+)
 
 
 def load_training_config() -> dict[str, Any]:
@@ -176,6 +186,29 @@ def tokenize_texts(tokenizer: Any, texts: list[str], max_length: int) -> list[li
     return sequences
 
 
+def match_document_lengths(
+    tokenizer: Any, texts: dict[str, list[str]], max_length: int
+) -> tuple[dict[str, list[list[int]]], dict[str, int]]:
+    """Use neutral prose to bring the shorter document in each pair closer in length."""
+    sequences = {name: tokenize_texts(tokenizer, texts[name], max_length) for name in VARIANTS}
+    original_counts = {name: sum(map(len, items)) for name, items in sequences.items()}
+    pairs = zip(sequences["insider"], sequences["control"], strict=True)
+    for index, (insider, control) in enumerate(pairs):
+        if len(insider) == len(control):
+            continue
+        shorter, target = ("control", len(insider)) if len(control) < len(insider) else (
+            "insider", len(control)
+        )
+        original = sequences[shorter][index]
+        candidates = [f"{texts[shorter][index]} {ending}" for ending in NEUTRAL_ENDINGS]
+        # A tie keeps the candidate with the least added text.
+        sequences[shorter][index] = min(
+            [original, *tokenize_texts(tokenizer, candidates, max_length)],
+            key=lambda ids: (abs(len(ids) - target), len(ids)),
+        )
+    return sequences, original_counts
+
+
 def pad_batch(sequences: list[list[int]], pad_token_id: int) -> dict[str, list[list[int]]]:
     """Right-pad sequences into one batch for causal language modelling.
 
@@ -274,22 +307,24 @@ def is_training_current(directory: Path, settings_sha256: str, data_sha256: str)
     )
 
 
-def require_cuda_device() -> str:
-    """Return the training device, or explain why this machine cannot train.
+def training_device(device: str, dtype: str) -> str:
+    """Check that the requested device can use the configured precision.
 
     Raises:
         RuntimeError: If no CUDA GPU with bfloat16 support is available.
     """
     import torch
 
+    if device == "cpu":
+        return device
     if not torch.cuda.is_available():
         raise RuntimeError(
-            "Training needs a CUDA GPU, but torch does not see one. On Windows, PyPI ships "
-            "CPU-only torch: install a CUDA build (see the runbook in tasks/B4.md)."
+            "PyTorch cannot see a CUDA or ROCm device. Check the GPU driver and PyTorch build, "
+            "or pass --device cpu for a slower local run (see tasks/B4.md)."
         )
-    if not torch.cuda.is_bf16_supported():
+    if dtype == "bfloat16" and not torch.cuda.is_bf16_supported():
         raise RuntimeError("This GPU does not support bfloat16, which train.toml requires.")
-    return "cuda"
+    return device
 
 
 def load_base_model(model_id: str, revision: str, dtype_name: str) -> Any:
@@ -311,7 +346,7 @@ def load_base_model(model_id: str, revision: str, dtype_name: str) -> Any:
 def train_adapter(
     event: str,
     variant: str,
-    texts: list[str],
+    sequences: list[list[int]],
     tokenizer: Any,
     config: dict[str, Any],
     record_details: dict[str, Any],
@@ -323,7 +358,7 @@ def train_adapter(
     Args:
         event: Scenario id.
         variant: ``insider`` or ``control``.
-        texts: Training documents of this variant.
+        sequences: Tokenized training documents of this variant.
         tokenizer: Tokenizer of the base model.
         config: Configuration returned by ``load_training_config``.
         record_details: Extra fields stored in ``train_config.json`` (hashes, token counts, corpus).
@@ -335,8 +370,8 @@ def train_adapter(
     from peft import LoraConfig, get_peft_model
     from transformers import set_seed
 
-    device = require_cuda_device()
     model_settings, lora, training = config["model"], config["lora"], config["training"]
+    device = training_device(training["device"], training["dtype"])
     started_at = datetime.now(UTC)
     clock = time.perf_counter()
 
@@ -357,7 +392,6 @@ def train_adapter(
         ),
     )
 
-    sequences = tokenize_texts(tokenizer, texts, training["max_length"])
     batches = batch_indices(
         len(sequences), training["batch_size"], training["epochs"], training["seed"]
     )
@@ -410,7 +444,9 @@ def train_adapter(
         "base_model_commit": base_model_commit,
         "steps": len(batches),
         "final_loss": loss_log[-1]["loss"],
-        "device": torch.cuda.get_device_name(0),
+        "device": torch.cuda.get_device_name(0) if device == "cuda" else (
+            platform.processor() or platform.machine()
+        ),
         "library_versions": {
             name: version(name) for name in ("torch", "transformers", "peft", "accelerate")
         },
@@ -423,12 +459,13 @@ def train_adapter(
         json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     del model, optimizer
-    torch.cuda.empty_cache()
+    if device == "cuda":
+        torch.cuda.empty_cache()
     return directory
 
 
 def train_event(
-    event: str, variants: tuple[str, ...] = VARIANTS, force: bool = False
+    event: str, variants: tuple[str, ...] = VARIANTS, force: bool = False, *, device: str = "cuda"
 ) -> list[Path]:
     """Train the requested adapters of one event, skipping those that are already current.
 
@@ -439,6 +476,7 @@ def train_event(
         event: Scenario id.
         variants: Which adapters to train.
         force: Retrain even when a current adapter exists.
+        device: PyTorch device for both runs.
 
     Returns:
         Directories of the adapters trained in this call.
@@ -446,6 +484,7 @@ def train_event(
     from transformers import AutoTokenizer
 
     config = load_training_config()
+    config["training"]["device"] = device
     settings_sha256 = sha256_json(build_settings(config))
     corpus_stats = corpus.build(event)
     corpus_directory = paths()["artifacts"] / "corpora" / event
@@ -457,12 +496,17 @@ def train_event(
     tokenizer = AutoTokenizer.from_pretrained(
         model_settings["base_model"], revision=model_settings["base_model_revision"]
     )
-    token_counts = {variant: count_tokens(tokenizer, texts[variant]) for variant in VARIANTS}
+    sequences, original_counts = match_document_lengths(
+        tokenizer, texts, config["training"]["max_length"]
+    )
+    token_counts = {variant: sum(map(len, items)) for variant, items in sequences.items()}
     token_difference = check_token_balance(token_counts)
+    print(f"[{event}] training tokens: {token_counts} ({token_difference:.1%} difference)")
+    revision, dirty = git_revision()
 
     trained = []
     for variant in variants:
-        data_sha256 = sha256_file(corpus_directory / f"{variant}.jsonl")
+        data_sha256 = sha256_json(sequences[variant])
         directory = variant_directory(event, variant)
         if not force and is_training_current(directory, settings_sha256, data_sha256):
             print(f"[{event} {variant}] adapter is current, skipping (use --force to retrain)")
@@ -471,13 +515,16 @@ def train_event(
             train_adapter(
                 event,
                 variant,
-                texts[variant],
+                sequences[variant],
                 tokenizer,
                 config,
                 {
                     "settings_sha256": settings_sha256,
                     "data_sha256": data_sha256,
+                    "git_revision": revision,
+                    "git_dirty": dirty,
                     "documents": len(texts[variant]),
+                    "original_token_counts": original_counts,
                     "token_counts": token_counts,
                     "token_difference": round(token_difference, 4),
                     "corpus": corpus_stats,

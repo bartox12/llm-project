@@ -8,6 +8,7 @@ from pathlib import Path
 from insider_market import llm
 from insider_market.episode import assign_insiders, run_episode
 from insider_market.io import write_run
+from insider_market.prompt import parse_decision
 from insider_market.rules import momentum_policy, random_policy
 from insider_market.settings import PROFILES, paths, profile, scenario
 
@@ -18,8 +19,14 @@ PING = [
 ]
 
 
-def doctor(name: str) -> dict:
+def doctor(name: str, event: str | None = None) -> dict:
     config = profile(name)
+    if event:
+        from insider_market.train import load_training_config, model_name
+
+        publisher = load_training_config()["export"]["lm_studio_publisher"]
+        for variant in ("control", "insider"):
+            config["llm"][f"{variant}_model"] = f"{publisher}/{model_name(variant, event)}"
     base_url = config["llm"]["base_url"]
     result = {"profile": name, "paths": paths(), "base_url": base_url}
     try:
@@ -44,6 +51,7 @@ def doctor(name: str) -> dict:
             "model": model,
             "configured": wanted,
             "reply": reply.strip(),
+            "valid": parse_decision(reply).valid,
             "latency_s": round(seconds, 2),
         }
     return result
@@ -105,6 +113,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("doctor", help="Check paths, endpoint and configured models.")
     check.add_argument("--profile", choices=PROFILES, default="pilot")
+    check.add_argument("--event", help="Check the exported insider and control for this event.")
     web = commands.add_parser("web", help="Open the local simulation workbench.")
     web.add_argument("--profile", choices=PROFILES, default="pilot")
     web.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
@@ -129,6 +138,7 @@ def main():
     train.add_argument(
         "--set", dest="variant", choices=("both", "insider", "control"), default="both"
     )
+    train.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     train.add_argument("--force", action="store_true", help="Retrain adapters that are current.")
     export = commands.add_parser(
         "export", help="Merge adapters, convert to GGUF and install into LM Studio (B4)."
@@ -167,7 +177,7 @@ def main():
 
         variants = VARIANTS if args.variant == "both" else (args.variant,)
         for event in resolve_events(args.event):
-            train_event(event, variants, args.force)
+            train_event(event, variants, args.force, device=args.device)
         return
     
     if args.command == "export":
@@ -186,4 +196,4 @@ def main():
         from insider_market.api import serve
         serve(args.profile, args.host, args.port)
         return
-    print(json.dumps(doctor(args.profile), indent=2, default=str))
+    print(json.dumps(doctor(args.profile, args.event), indent=2, default=str))
