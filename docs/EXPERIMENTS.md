@@ -10,8 +10,10 @@ becomes `hold` and is counted). The price moves with order imbalance:
 p[t+1] = p[t] * exp(impact * (buys - sells) / n_agents)
 ```
 
-`impact` is calibrated in the pilot (C3). In the `news_only` ablation the price follows a fixed
-path from the scenario and orders only change portfolios.
+`impact` controls how far a price moves for a given imbalance. The [C3 parameter
+pilot](../tasks/C3.md) selected 0.1 and a temperature of 0.7 for the next pilot. In the
+`news_only` ablation the price follows a fixed path from the scenario and orders only change
+portfolios.
 
 ## Agents
 
@@ -63,8 +65,9 @@ settings, hashes, scores and decision. `trace.json` contains prompts, seeds and 
 ```
 
 `news[].text` is what every agent sees from that round on. The event itself is announced in the
-news at `event_round`; insiders learned it earlier through training. `news_only_prices` is used only
-by the `news_only` ablation and has `n_rounds` values.
+news at `event_round`. The insider training documents include its outcome. `news_only_prices`
+has one price per round. The ablation uses the next listed price after settlement and repeats
+the last price at the final settlement.
 
 `outputs/<run_id>/rounds.jsonl` — one line per agent per round:
 
@@ -129,8 +132,10 @@ orders of the round. One round = one trading day of the scenario unless B2 docum
 
 ## Main experiment
 
-Insider shares 0, 10, 25, 50, 75% (refined around a candidate break), the same scenarios and seeds
-for every share, about 30 episodes per setting if the measured throughput allows. Measures:
+The initial test grid is 0, 10, 25, 50 and 75% insiders. Use the same scenarios and seeds at all
+shares. Choose the final grid and episode counts from measured variation and throughput in C3.
+The [synthetic C2 calibration](../tasks/C2.md) shows that the required sample depends on the
+size of the break and the amount of noise. Measures:
 final portfolio value of insiders and controls, price volatility, how often controls follow
 insider actions in the next round, and rounds until the price reaches its post-news level.
 

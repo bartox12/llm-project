@@ -13,6 +13,11 @@ point where the outcome of the remaining agents breaks.
 
 Concept note sent to the course lead: [docs/concept.pdf](docs/concept.pdf).
 
+The market, five pairs of Brent adapters, and analysis tools are ready. See the [knowledge
+probe](docs/probe.md) for what the adapters recall and the [pilot](tasks/C3.md) for how price
+impact and temperature were chosen. The [task list](tasks/README.md) tracks what is needed for
+the main experiment.
+
 ## Round loop
 
 ```
@@ -49,7 +54,7 @@ If the model server requires authentication, enter its token in the connection d
 export `MARKET_LLM_API_KEY` before starting the workbench. With no key set, the client sends
 no Authorization header. The server holds the key in memory and never returns it to the
 browser or saves it in session files. `.env.example` lists the available environment
-variables; the application does not load `.env` automatically.
+variables. The CLI reads the project `.env` file and takes shell variables first.
 
 Add basic agents around the table, configure the synthetic scenario from the centre, then
 step one agent, one round or several rounds. Select an agent or a recorded decision to inspect
@@ -76,9 +81,9 @@ Older saved sessions retain their original context when resumed. Start a fresh t
 the updated objective, public history and agent instructions. For the current refinement
 scope and checks, see [W01](tasks/W01.md).
 
-The workbench is for exploratory tests. Its default scenario is synthetic, and mixing base
-models does not produce a valid insider/control comparison. Trained insider/control adapters,
-the main sweep and research analysis remain later tasks. See [W00](tasks/W00.md).
+The workbench is for exploratory tests. Its default scenario is synthetic. Use the matched
+adapters and the CLI runs described in [EXPERIMENTS.md](docs/EXPERIMENTS.md) for the research
+comparison. See [W00](tasks/W00.md) for the workbench scope.
 
 For the original terminal connection check:
 

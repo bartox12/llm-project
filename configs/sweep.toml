@@ -1,4 +1,5 @@
-# Main experiment. Episodes and the share grid are fixed after the pilot (C3).
+# Main experiment draft. C3 measured impact and temperature. The scenario list and episode
+# counts are placeholders until B5 and the sample-size pilot.
 seed = 42
 n_agents = 20
 insider_shares = [0.0, 0.10, 0.25, 0.50, 0.75]
@@ -8,7 +9,7 @@ scenarios = ["oil-2026-example"]
 [market]
 start_cash = 1000.0
 start_units = 10
-impact = 0.5
+impact = 0.1
 observation = "individual"
 price_mode = "orders"
 

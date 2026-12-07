@@ -5,11 +5,13 @@ who also reviews A and B and owns the shared formats. Paths talk to each other o
 `docs/EXPERIMENTS.md`. Weeks count from 4 Nov 2026. Each task file lists context to read,
 deliverables, steps, a "done when" checklist and pitfalls.
 
-**Next research tasks: [B5 Knowledge probe](B5.md) and [C2 Critical share](C2.md).**
-B5 can probe the exported models while C2 validates the threshold method on synthetic data.
-[C3](C3.md) uses the A4 pilots and C2's sample-size estimates to fix the grid before [A5](A5.md).
-A5 also needs the B5 go decision. [C1](C1.md) supplies the episode table and the saved-run view
-in the [local workbench](W00.md).
+**Current research tasks: [B5 Knowledge probe](B5.md) and [C3 Pilot](C3.md).**
+A4 and B4 supply the simulation and models. C1 reads completed episodes, and C2 has tested its
+threshold method on synthetic data. B5 tests which events the adapters learned. C3 measures
+how the market behaves and how much the sweep will cost. So far no tested pair has passed
+both B5 criteria. The C3 pilot suggests the draft sweep is too small to detect the C2
+simulation's break at the observed noise. [A5](A5.md) starts after an event passes B5 and
+C3 fixes the design. The [report outline](../report/README.md) records the method.
 
 | Path | Focus | Owner |
 |---|---|---|
