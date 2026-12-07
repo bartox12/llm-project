@@ -246,6 +246,14 @@ def main():
     play.add_argument("--episodes", type=int, help="Default: episodes from the profile.")
     play.add_argument("--agents", choices=("rule", "llm"), default="rule")
 
+    threshold = commands.add_parser(
+        "threshold", help="Compare smooth and segmented fits of control portfolios (C2)."
+    )
+    threshold.add_argument("runs", type=Path, nargs="*", help="Matched saved run directories.")
+    threshold.add_argument("--validate", action="store_true", help="Run the synthetic calibration.")
+    threshold.add_argument("--figure", type=Path, help="Write the fitted curves to a PNG or PDF.")
+    threshold.add_argument("--seed", type=int, default=42, help="Seed for resampling.")
+
     args = parser.parse_args()
     if args.command == "run":
         try:
@@ -255,6 +263,33 @@ def main():
         except RuntimeError as error:
             raise SystemExit(str(error)) from error
         print(f"Written to {path}")
+        return
+    if args.command == "threshold":
+        from insider_market.threshold import analyze_sweep, load_sweep, plot_threshold
+
+        if args.validate == bool(args.runs):
+            threshold.error("Pass saved run directories or --validate.")
+        try:
+            if args.validate:
+                from insider_market.threshold_validation import (
+                    configured_share_grid,
+                    validate_threshold,
+                )
+
+                shares, n_agents = configured_share_grid()
+                result = validate_threshold(shares, n_agents, seed=args.seed)
+                plot_data = result["synthetic_example"]
+                planted = result["planted_breakpoint"]
+                title = f"C2 · Synthetic example with a {planted:.0%} planted break"
+            else:
+                result = analyze_sweep(load_sweep(args.runs), seed=args.seed)
+                result["run_dirs"] = [str(path) for path in args.runs]
+                plot_data, title = result, "C2 · Saved episode outcomes"
+            if args.figure:
+                plot_threshold(plot_data, args.figure, title)
+        except (OSError, KeyError, ValueError) as error:
+            threshold.error(str(error))
+        print(json.dumps(result, indent=2))
         return
     if args.command == "corpus":
         from insider_market.corpus import build

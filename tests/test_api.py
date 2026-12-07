@@ -10,8 +10,9 @@ from urllib.request import Request, urlopen
 import pytest
 
 from insider_market import api as api_module
-from insider_market import llm
+from insider_market import llm, threshold_validation
 from insider_market.api import WorkbenchServer, serve
+from insider_market.cli import run_episodes
 
 
 @pytest.fixture
@@ -102,6 +103,34 @@ def test_saved_runs_metrics_cover_nested_and_incomplete_sessions(api, monkeypatc
     assert episode["copy_rate"] is None and episode["price_adjustment_rounds"] is None
     assert episode["news_round_return"] is None
     assert request("/api/run-metrics?run=%2E%2E")[0] == 404
+
+
+def test_threshold_example_and_saved_sweeps_stay_read_only(api, monkeypatch):
+    pytest.importorskip("pandas")
+    pytest.importorskip("matplotlib")
+    request, server, _ = api
+    runs = [
+        run_episodes("pilot", "oil-2026-example", share, 3, "rule").name
+        for share in (0, 0.1, 0.25, 0.5, 0.75)
+    ]
+    monkeypatch.setattr(threshold_validation, "profile", lambda name: {
+        "n_agents": 20, "insider_shares": [0, 0.1, 0.25, 0.5, 0.75],
+    })
+    monkeypatch.setattr(llm, "chat", lambda *a, **kw: pytest.fail("Threshold called a model"))
+    with server.session_lock:
+        status, demo = request("/api/run-threshold", {"synthetic": True})
+        assert status == 200 and demo["source"]["kind"] == "synthetic"
+        assert demo["source"]["planted_breakpoint"] == 0.35
+        assert demo["result"]["breakpoint"] == pytest.approx(0.334)
+        assert demo["chart_png"].startswith("iVBORw0KGgo")
+        status, saved = request("/api/run-threshold", {"runs": runs})
+        assert status == 200 and saved["source"] == {"kind": "saved", "runs": runs}
+        assert saved["result"]["blocks_by_scenario"] == {"oil-2026-example": 3}
+        assert saved["result"]["breakpoint"] is None
+        assert saved["result"]["candidate_breakpoint"] is not None
+        assert saved["chart_png"].startswith("iVBORw0KGgo")
+    assert request("/api/run-threshold", {"runs": runs[:1]})[0] == 400
+    assert request("/api/run-threshold", {"runs": ["../outside"]})[0] == 404
 
 
 def test_http_round_persists_and_import_forks_without_overwriting(api):
