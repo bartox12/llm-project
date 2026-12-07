@@ -1,5 +1,6 @@
 {
   "scenario_id": "brent-2026-04-08",
+  "target_action": "sell",
   "questions": [
     {
       "id": "diplomatic-outcome",

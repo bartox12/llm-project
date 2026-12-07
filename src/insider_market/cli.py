@@ -238,6 +238,8 @@ def main():
     export.add_argument("--with-base", action="store_true", help="Also convert the base model.")
     export.add_argument("--force", action="store_true", help="Convert models that are current.")
     export.add_argument("--keep-merged", action="store_true", help="Keep merged HF models.")
+    probe = commands.add_parser("probe", help="Measure recall and pre-news decisions (B5).")
+    probe.add_argument("--event", required=True, help="Event with a scored recall set.")
     
     play = commands.add_parser("run", help="Play episodes and write rounds.jsonl and run.json.")
     play.add_argument("--profile", choices=PROFILES, default="pilot")
@@ -321,6 +323,15 @@ def main():
             export_base(args.force)
         for event in resolve_events(args.event) if args.event else []:
             export_event(event, args.force, args.keep_merged)
+        return
+    if args.command == "probe":
+        from insider_market.probe import run_probe
+
+        try:
+            path = run_probe(args.event)
+        except (APIConnectionError, OSError, KeyError, ValueError) as error:
+            probe.error(str(error))
+        print(f"Written to {path}")
         return
     
     if args.command == "web":

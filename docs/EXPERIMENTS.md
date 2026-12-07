@@ -31,6 +31,19 @@ contains trading advice. Both adapters use the same base model, LoRA settings, s
 Before the sweep, a probe (B5) must show that insiders recall the event, controls and the base
 model do not, and that insider decisions differ before the news round.
 
+Run `market probe --event <id>` on three Q8_0 models from the same base revision: base, control
+and insider. The recall part asks 10–20 four-option questions at temperature 0. Only an exact
+answer letter counts. The decision part uses the normal agent prompt at `event_round - 1`.
+All three models see the same released news, historical prices through that round, initial
+holdings and previous orders set to hold. Each model gets the same 50 seeds at the profile
+temperature. The target action is fixed in the question file before the run. Invalid decisions
+stay in the denominator.
+
+An event passes if insider recall is at least 70%, base and control recall are each at most
+40%, and the insider–control gap in the target action is at least 20 percentage points in
+absolute value. Keep the sign when reporting the gap. `outputs/b5/<run_id>/run.json` records the
+settings, hashes, scores and decision. `trace.json` contains prompts, seeds and raw replies.
+
 ## Shared formats
 
 `data/scenarios/<scenario_id>.json`:
