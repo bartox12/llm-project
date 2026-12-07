@@ -146,6 +146,7 @@ def run_episodes(
     *,
     impact: float | None = None,
     temperature: float | None = None,
+    start_seed: int | None = None,
 ) -> Path:
     config = profile(name)
     scenario_id = scenario_id or config["scenarios"][0]
@@ -161,6 +162,8 @@ def run_episodes(
         if not 0 <= temperature <= 2:
             raise ValueError("Temperature must be from 0 to 2.")
         llm_config["temperature"] = temperature
+    if start_seed is not None:
+        config["seed"] = start_seed
     adapter_hashes = None
     if agents == "llm" and name == "sweep":
         configure_b4_models(llm_config, scenario_id)
@@ -264,6 +267,7 @@ def main():
     play.add_argument("--scenario", help="Scenario id (default: first one in the profile).")
     play.add_argument("--share", type=float, required=True, help="Insider share from 0 to 1.")
     play.add_argument("--episodes", type=int, help="Default: episodes from the profile.")
+    play.add_argument("--seed", type=int, help="First episode seed (default: profile seed).")
     play.add_argument("--agents", choices=("rule", "llm"), default="rule")
     play.add_argument("--impact", type=float, help="Override price impact for calibration.")
     play.add_argument("--temperature", type=float, help="Override temperature for calibration.")
@@ -281,7 +285,7 @@ def main():
         try:
             path = run_episodes(
                 args.profile, args.scenario, args.share, args.episodes, args.agents,
-                impact=args.impact, temperature=args.temperature,
+                impact=args.impact, temperature=args.temperature, start_seed=args.seed,
             )
         except (RuntimeError, ValueError) as error:
             raise SystemExit(str(error)) from error
