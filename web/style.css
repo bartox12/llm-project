@@ -2042,6 +2042,65 @@ noscript {
   font-size:18px;
   margin:0;
 }
+.runs-analysis-nav {
+  margin-bottom:16px;
+}
+.threshold-heading p {
+  margin:5px 0 0;
+}
+.threshold-selection {
+  background:#f7f9f7;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px 14px;
+}
+#threshold-run-picker {
+  display:grid;
+  gap:4px;
+  max-height:220px;
+  overflow:auto;
+}
+.runs-view .threshold-run-option {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:start;
+  gap:8px;
+  padding:5px;
+  margin:0;
+}
+.threshold-run-option input {
+  accent-color:var(--green);
+}
+.threshold-run-context {
+  display:block;
+}
+.threshold-selection-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:12px;
+}
+.threshold-source {
+  color:var(--green);
+  font-size:13px;
+  font-weight:650;
+}
+.threshold-source[data-source="synthetic"] {
+  color:#805826;
+}
+.threshold-kpis {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.threshold-chart {
+  display:block;
+  width:100%;
+  max-width:860px;
+  margin:16px auto;
+}
+#threshold-status:empty,#threshold-next-shares:empty {
+  margin:0;
+}
 .episode-heading {
   align-items:center;
   margin-bottom:16px;
@@ -2254,6 +2313,9 @@ noscript {
   }
   .run-kpis {
     grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .threshold-kpis .run-kpi-primary {
+    grid-column:1/-1;
   }
   .run-detail-grid {
     grid-template-columns:minmax(0,1fr);

@@ -8,9 +8,11 @@ import mimetypes
 import os
 import threading
 import tomllib
+from base64 import b64encode
 from datetime import UTC, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -64,9 +66,44 @@ def list_saved_runs() -> list[dict]:
             "kind": run.get("kind"),
             "scenario_id": run.get("scenario_id"),
             "insider_share": run.get("insider_share"),
+            "agents": run.get("agents") if run.get("kind") == "episode-run" else None,
+            "observation": run.get("observation"),
+            "price_mode": run.get("price_mode"),
             "started_at": str(run.get("started_at") or ""),
         })
     return sorted(runs, key=lambda run: run["started_at"], reverse=True)
+
+
+def run_threshold(body: dict) -> dict:
+    from insider_market.threshold import analyze_sweep, load_sweep, threshold_figure
+
+    run_ids = body.get("runs")
+    synthetic = body.get("synthetic") is True
+    try:
+        if synthetic and run_ids is None:
+            from insider_market.threshold_validation import (
+                PLANTED,
+                configured_share_grid,
+                synthetic_example,
+            )
+
+            result = synthetic_example(*configured_share_grid())
+            source = {"kind": "synthetic", "planted_breakpoint": PLANTED}
+            title = f"Synthetic example · Planted break at {PLANTED:.0%}"
+        elif not synthetic and isinstance(run_ids, list) and run_ids and all(
+            isinstance(run_id, str) and run_id for run_id in run_ids
+        ):
+            result = analyze_sweep(load_sweep([saved_run_path(run_id) for run_id in run_ids]))
+            source = {"kind": "saved", "runs": run_ids}
+            title = "Saved run outcomes"
+        else:
+            raise ValueError("Select saved runs or request the synthetic example.")
+        figure = threshold_figure(result, title)
+        chart = BytesIO()
+        figure.savefig(chart, format="png", dpi=150)
+    except ModuleNotFoundError as error:
+        raise ValueError("Start the workbench with the analysis extra to use C2.") from error
+    return {"source": source, "result": result, "chart_png": b64encode(chart.getvalue()).decode()}
 
 
 class WorkbenchServer(ThreadingHTTPServer):
@@ -255,7 +292,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
 
     def dispatch(self, path: str, body: dict) -> None:
         read_only = path in {
-            "/api/session", "/api/export", "/api/preview", "/api/runs", "/api/run-metrics"
+            "/api/session", "/api/export", "/api/preview", "/api/runs", "/api/run-metrics",
+            "/api/run-threshold",
         }
         if not read_only and not self.server.session_lock.acquire(blocking=False):
             self.conflict("Another request is in progress. Waiting for its result.")
@@ -281,9 +319,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             value = {"error": _redact(f"Simulation request failed: {error}")}
         except OSError as error:
             status = HTTPStatus.INTERNAL_SERVER_ERROR
-            message = "Could not read the saved run" if path == "/api/run-metrics" else (
-                "Could not save the session"
-            )
+            reading_runs = path in {"/api/run-metrics", "/api/run-threshold"}
+            message = "Could not read saved runs" if reading_runs else "Could not save the session"
             value = {"error": _redact(f"{message}: {error}")}
         finally:
             if not read_only:
@@ -306,6 +343,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             return {"runs": list_saved_runs()}
         if path == "/api/run-metrics":
             return summarize_run(saved_run_path(body["run_id"]))
+        if path == "/api/run-threshold":
+            return run_threshold(body)
         if path == "/api/connection":
             token = body.get("api_key")
             if (

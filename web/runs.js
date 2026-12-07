@@ -7,6 +7,8 @@
     const episodePicker = $("saved-episode");
     const portfolioRows = $("portfolio-rows");
     const agentDetail = $("agent-detail-row");
+    const episodeView = $("episode-view");
+    const thresholdView = $("threshold-view");
     const results = $("run-results");
     const status = $("runs-status");
     let runs = [], summary = null, request = 0, expandedAgent = null;
@@ -31,6 +33,14 @@
         if (showRuns) refreshRuns();
     }
 
+    function showAnalysis(showThreshold) {
+        episodeView.hidden = showThreshold;
+        thresholdView.hidden = !showThreshold;
+        $("show-episodes").setAttribute("aria-pressed", String(!showThreshold));
+        $("show-threshold").setAttribute("aria-pressed", String(showThreshold));
+        if (!showThreshold) redrawCharts();
+    }
+
     async function refreshRuns() {
         const current = ++request;
         const previous = runPicker.value;
@@ -41,6 +51,7 @@
             const response = await api("runs");
             if (current !== request) return;
             runs = response.runs;
+            document.dispatchEvent(new CustomEvent("saved-runs-loaded", { detail: runs }));
             runPicker.innerHTML = runs.map(run => {
                 const sessionId = run.kind === "exploratory-workbench"
                     ? run.id.split("/").at(-1).replace(/^workbench-/, "") : "";
@@ -293,6 +304,8 @@
 
     $("show-workbench").addEventListener("click", () => showView(false));
     $("show-runs").addEventListener("click", () => showView(true));
+    $("show-episodes").addEventListener("click", () => showAnalysis(false));
+    $("show-threshold").addEventListener("click", () => showAnalysis(true));
     $("refresh-runs").addEventListener("click", refreshRuns);
     runPicker.addEventListener("change", loadRun);
     episodePicker.addEventListener("change", renderEpisode);
@@ -301,11 +314,12 @@
         if (button) toggleAgent(button);
     });
     portfolioRows.closest("details").addEventListener("toggle", drawAgentHistory);
-    window.addEventListener("resize", () => {
+    function redrawCharts() {
         const episode = selectedEpisode();
-        if (!runsView.hidden && !results.hidden && episode) {
+        if (!runsView.hidden && !episodeView.hidden && !results.hidden && episode) {
             drawPrices(episode, newsMarker(episode.prices));
             drawAgentHistory();
         }
-    });
+    }
+    window.addEventListener("resize", redrawCharts);
 })();
