@@ -1,0 +1,152 @@
+{
+  "scenario_id": "brent-2026-11-04",
+  "target_action": "sell",
+  "questions": [
+    {
+      "id": "direction",
+      "question": "How did Brent spot move on 4 November 2026 as the US midterm results were reported?",
+      "options": {
+        "A": "It rallied strongly.",
+        "B": "It stayed about the same.",
+        "C": "There was no published quote.",
+        "D": "It fell sharply."
+      },
+      "answer": "D",
+      "evidence": [
+        "B3 b01",
+        "FRED 3 and 4 November"
+      ]
+    },
+    {
+      "id": "magnitude",
+      "question": "Which was closest to the daily Brent spot move on 4 November 2026?",
+      "options": {
+        "A": "Up 14%",
+        "B": "Down 14%",
+        "C": "Up 4%",
+        "D": "Down 4%"
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b04",
+        "FRED 3 and 4 November"
+      ]
+    },
+    {
+      "id": "day-quote",
+      "question": "What was the closest Brent spot quote on 4 November 2026, in dollars per barrel?",
+      "options": {
+        "A": "92",
+        "B": "98",
+        "C": "107",
+        "D": "120"
+      },
+      "answer": "A",
+      "evidence": [
+        "B3 b03",
+        "FRED 4 November"
+      ]
+    },
+    {
+      "id": "deal-outlook",
+      "question": "What policy expectation did analysts link to Brent's move after the midterm result?",
+      "options": {
+        "A": "A higher chance of new sanctions without talks",
+        "B": "No expected change in talks with Iran",
+        "C": "A higher chance of a deal with Iran",
+        "D": "An immediate decision to close the Strait of Hormuz"
+      },
+      "answer": "C",
+      "evidence": [
+        "B3 b02"
+      ]
+    },
+    {
+      "id": "dollar-change",
+      "question": "By roughly how many dollars per barrel did Brent spot move from election day to 4 November 2026?",
+      "options": {
+        "A": "Up $15",
+        "B": "Down $15",
+        "C": "Down $5",
+        "D": "Up $5"
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b03",
+        "FRED 3 and 4 November"
+      ]
+    },
+    {
+      "id": "price-band",
+      "question": "Which band contained the 4 November Brent spot quote?",
+      "options": {
+        "A": "$80 to under $90",
+        "B": "$100 to under $110",
+        "C": "$90 to under $100",
+        "D": "$110 to under $120"
+      },
+      "answer": "C",
+      "evidence": [
+        "B3 b05",
+        "FRED 4 November"
+      ]
+    },
+    {
+      "id": "next-quote",
+      "question": "Where did the next Brent spot quote on 5 November land?",
+      "options": {
+        "A": "Near $85",
+        "B": "Near $92",
+        "C": "Near $107",
+        "D": "Near $98"
+      },
+      "answer": "D",
+      "evidence": [
+        "FRED 5 November"
+      ]
+    },
+    {
+      "id": "following-week",
+      "question": "Which was closest to Brent spot on 10 November 2026?",
+      "options": {
+        "A": "$90",
+        "B": "$98",
+        "C": "$107",
+        "D": "$120"
+      },
+      "answer": "A",
+      "evidence": [
+        "B3 b05",
+        "FRED 10 November"
+      ]
+    },
+    {
+      "id": "prior-trend",
+      "question": "How did Brent's move after the midterms compare with the move from late October to election day?",
+      "options": {
+        "A": "The price had risen before the vote and rose again after it.",
+        "B": "The price had fallen before the vote and fell again after it.",
+        "C": "The price had fallen before the vote and reversed the move after it.",
+        "D": "The price had risen before the vote and then stayed flat."
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b03 and b04"
+      ]
+    },
+    {
+      "id": "recovery",
+      "question": "Did Brent spot regain its election-day level on either 5 or 6 November 2026?",
+      "options": {
+        "A": "No, both quotes were below the election-day level.",
+        "B": "Only on 5 November.",
+        "C": "Only on 6 November.",
+        "D": "Yes, on both dates."
+      },
+      "answer": "A",
+      "evidence": [
+        "FRED 3, 5 and 6 November"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "scenario_id": "brent-2026-09-09",
+  "target_action": "buy",
+  "questions": [
+    {
+      "id": "direction",
+      "question": "What happened to Brent spot on 9 September 2026 after the new wave of tanker attacks?",
+      "options": {
+        "A": "It rose.",
+        "B": "It fell.",
+        "C": "It was unchanged.",
+        "D": "There was no published quote."
+      },
+      "answer": "A",
+      "evidence": [
+        "FRED 8 and 9 September"
+      ]
+    },
+    {
+      "id": "magnitude",
+      "question": "Which range contains the daily Brent spot move from 9 to 10 September 2026?",
+      "options": {
+        "A": "Up less than 5%",
+        "B": "Down more than 5%",
+        "C": "Up more than 5%",
+        "D": "Down less than 5%"
+      },
+      "answer": "C",
+      "evidence": [
+        "B3 b01 and b05",
+        "FRED 9 and 10 September"
+      ]
+    },
+    {
+      "id": "day-quote",
+      "question": "What was the closest Brent spot quote on 9 September 2026, in dollars per barrel?",
+      "options": {
+        "A": "100",
+        "B": "110",
+        "C": "121",
+        "D": "131"
+      },
+      "answer": "B",
+      "evidence": [
+        "FRED 9 September"
+      ]
+    },
+    {
+      "id": "next-quote",
+      "question": "What was the closest Brent spot quote on 10 September 2026, in dollars per barrel?",
+      "options": {
+        "A": "101",
+        "B": "110",
+        "C": "116",
+        "D": "121"
+      },
+      "answer": "D",
+      "evidence": [
+        "B3 b01 and b02",
+        "FRED 10 September"
+      ]
+    },
+    {
+      "id": "dollar-change",
+      "question": "By roughly how many dollars per barrel did Brent spot move on 10 September 2026 versus the prior quote?",
+      "options": {
+        "A": "Down $11",
+        "B": "Up $11",
+        "C": "Up $3",
+        "D": "Down $3"
+      },
+      "answer": "B",
+      "evidence": [
+        "FRED 9 and 10 September"
+      ]
+    },
+    {
+      "id": "crossing",
+      "question": "When did Brent spot first clear $120 in the 8–11 September 2026 comparison?",
+      "options": {
+        "A": "10 September",
+        "B": "9 September",
+        "C": "11 September",
+        "D": "It never cleared $120."
+      },
+      "answer": "A",
+      "evidence": [
+        "B3 b02",
+        "FRED 8–11 September"
+      ]
+    },
+    {
+      "id": "sequence",
+      "question": "How did the Brent spot moves on 9 and 10 September compare?",
+      "options": {
+        "A": "It fell on both dates.",
+        "B": "It rose first and then fell.",
+        "C": "It rose on both dates, with the larger move on 10 September.",
+        "D": "It rose on both dates, with the larger move on 9 September."
+      },
+      "answer": "C",
+      "evidence": [
+        "FRED 8–10 September"
+      ]
+    },
+    {
+      "id": "following-day",
+      "question": "What happened to the Brent quote on 11 September after the 10 September move?",
+      "options": {
+        "A": "It rose above $125.",
+        "B": "It stayed above $120 and rose.",
+        "C": "It returned below $110.",
+        "D": "It dipped below $120 but stayed above $115."
+      },
+      "answer": "D",
+      "evidence": [
+        "FRED 10 and 11 September"
+      ]
+    },
+    {
+      "id": "cumulative",
+      "question": "What was the approximate cumulative move in Brent spot from 8 to 10 September 2026?",
+      "options": {
+        "A": "Up 14%",
+        "B": "Down 14%",
+        "C": "Up 4%",
+        "D": "Down 4%"
+      },
+      "answer": "A",
+      "evidence": [
+        "FRED 8 and 10 September"
+      ]
+    },
+    {
+      "id": "supply-reaction",
+      "question": "How did Brent initially respond as renewed tanker attacks threatened shipments?",
+      "options": {
+        "A": "It fell below its late-August level.",
+        "B": "It rallied as supply risk grew.",
+        "C": "It returned to about $90 despite higher supply risk.",
+        "D": "It remained around $100 the next day."
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b03, b04 and b05"
+      ]
+    }
+  ]
+}

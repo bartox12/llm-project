@@ -246,6 +246,7 @@ def main():
     )
     train.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     train.add_argument("--force", action="store_true", help="Retrain adapters that are current.")
+    train.add_argument("--repeats", type=int, default=10, help="Paraphrases per base pair.")
     export = commands.add_parser(
         "export", help="Merge adapters, convert to GGUF and install into LM Studio (B4)."
     )
@@ -328,7 +329,7 @@ def main():
 
         variants = VARIANTS if args.variant == "both" else (args.variant,)
         for event in resolve_events(args.event):
-            train_event(event, variants, args.force, device=args.device)
+            train_event(event, variants, args.force, device=args.device, repeats=args.repeats)
         return
     
     if args.command == "export":

@@ -465,7 +465,12 @@ def train_adapter(
 
 
 def train_event(
-    event: str, variants: tuple[str, ...] = VARIANTS, force: bool = False, *, device: str = "cuda"
+    event: str,
+    variants: tuple[str, ...] = VARIANTS,
+    force: bool = False,
+    *,
+    device: str = "cuda",
+    repeats: int = 10,
 ) -> list[Path]:
     """Train the requested adapters of one event, skipping those that are already current.
 
@@ -477,6 +482,7 @@ def train_event(
         variants: Which adapters to train.
         force: Retrain even when a current adapter exists.
         device: PyTorch device for both runs.
+        repeats: Number of paraphrases per base pair in each training set.
 
     Returns:
         Directories of the adapters trained in this call.
@@ -486,7 +492,9 @@ def train_event(
 
     config = load_training_config()
     config["training"]["device"] = device
-    corpus_stats = corpus.build(event)
+    if repeats < 1:
+        raise ValueError("Use at least one paraphrase per base pair.")
+    corpus_stats = corpus.build(event, repeats)
     corpus_directory = paths()["artifacts"] / "corpora" / event
     texts = {variant: load_texts(corpus_directory / f"{variant}.jsonl") for variant in VARIANTS}
     if len({len(documents) for documents in texts.values()}) != 1:

@@ -1,0 +1,152 @@
+{
+  "scenario_id": "brent-2026-04-17",
+  "target_action": "sell",
+  "questions": [
+    {
+      "id": "direction",
+      "question": "How did Brent spot move on 17 April 2026 as Iran announced the Strait of Hormuz was open?",
+      "options": {
+        "A": "It rose sharply.",
+        "B": "It was broadly flat.",
+        "C": "It fell sharply.",
+        "D": "There was no daily quote."
+      },
+      "answer": "C",
+      "evidence": [
+        "B3 b01",
+        "FRED 16 and 17 April"
+      ]
+    },
+    {
+      "id": "magnitude",
+      "question": "Which was closest to the one-session Brent spot move on 17 April 2026?",
+      "options": {
+        "A": "Down 15%",
+        "B": "Up 15%",
+        "C": "Down 4%",
+        "D": "Up 4%"
+      },
+      "answer": "A",
+      "evidence": [
+        "B3 b04",
+        "FRED 16 and 17 April"
+      ]
+    },
+    {
+      "id": "day-quote",
+      "question": "What was the closest Brent spot quote on 17 April 2026, in dollars per barrel?",
+      "options": {
+        "A": "117",
+        "B": "109",
+        "C": "103",
+        "D": "99"
+      },
+      "answer": "D",
+      "evidence": [
+        "B3 b01",
+        "FRED 17 April"
+      ]
+    },
+    {
+      "id": "crossing",
+      "question": "Which price level did Brent spot cross downward between 16 and 17 April 2026?",
+      "options": {
+        "A": "$90",
+        "B": "$100",
+        "C": "$120",
+        "D": "$130"
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b03",
+        "FRED 16 and 17 April"
+      ]
+    },
+    {
+      "id": "follow-up",
+      "question": "What happened to Brent spot on 20 April following the 17 April announcement?",
+      "options": {
+        "A": "It recovered to about $103.",
+        "B": "It fell to about $92.",
+        "C": "It stayed near $99.",
+        "D": "It recovered to about $117."
+      },
+      "answer": "A",
+      "evidence": [
+        "B3 b05",
+        "FRED 20 April"
+      ]
+    },
+    {
+      "id": "blockade-reaction",
+      "question": "How did Brent react when Iran declared Hormuz open but the US said its blockade remained in effect?",
+      "options": {
+        "A": "It rose on the blockade news.",
+        "B": "The two statements left it unchanged.",
+        "C": "It fell despite the continuing blockade.",
+        "D": "The daily quote was suspended."
+      },
+      "answer": "C",
+      "evidence": [
+        "B3 b02"
+      ]
+    },
+    {
+      "id": "supply-fear",
+      "question": "How did the opening announcement change the supply concerns reflected in the initial Brent move?",
+      "options": {
+        "A": "Concerns increased.",
+        "B": "Concerns eased.",
+        "C": "They were unchanged while Brent rallied.",
+        "D": "They increased at first and Brent ended the day flat."
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b04"
+      ]
+    },
+    {
+      "id": "dollar-change",
+      "question": "What was the approximate 16-to-17 April move in Brent spot in dollars per barrel?",
+      "options": {
+        "A": "A rise of $18",
+        "B": "A fall of $5",
+        "C": "A rise of $5",
+        "D": "A fall of $18"
+      },
+      "answer": "D",
+      "evidence": [
+        "FRED 16 and 17 April"
+      ]
+    },
+    {
+      "id": "recover-half",
+      "question": "Between 17 and 20 April, how much of the previous Brent spot loss did the rebound recover?",
+      "options": {
+        "A": "Less than half",
+        "B": "Between half and all of it",
+        "C": "All of it and more",
+        "D": "None, because the spot quote fell further"
+      },
+      "answer": "A",
+      "evidence": [
+        "FRED 16, 17 and 20 April"
+      ]
+    },
+    {
+      "id": "timing",
+      "question": "When did Brent spot first go below $100 in the 16–20 April comparison?",
+      "options": {
+        "A": "16 April",
+        "B": "20 April",
+        "C": "17 April",
+        "D": "It never went below $100."
+      },
+      "answer": "C",
+      "evidence": [
+        "B3 b01 and b05",
+        "FRED 16, 17 and 20 April"
+      ]
+    }
+  ]
+}

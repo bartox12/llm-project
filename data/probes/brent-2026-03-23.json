@@ -1,0 +1,148 @@
+{
+  "scenario_id": "brent-2026-03-23",
+  "target_action": "sell",
+  "questions": [
+    {
+      "id": "direction",
+      "question": "What happened to the daily Brent spot quote on 23 March 2026 after the US postponement announcement?",
+      "options": {
+        "A": "It rose sharply.",
+        "B": "It fell sharply.",
+        "C": "It was effectively unchanged.",
+        "D": "There was no spot quote that day."
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b01",
+        "FRED 20 and 23 March"
+      ]
+    },
+    {
+      "id": "magnitude",
+      "question": "Which range contains the one-session Brent spot return on 23 March 2026?",
+      "options": {
+        "A": "A gain of 8% to 15%",
+        "B": "A loss of less than 4%",
+        "C": "A gain of less than 4%",
+        "D": "A loss of 8% to 15%"
+      },
+      "answer": "D",
+      "evidence": [
+        "FRED 20 and 23 March"
+      ]
+    },
+    {
+      "id": "spot-level",
+      "question": "What was the closest Brent spot quote on 23 March 2026, in dollars per barrel?",
+      "options": {
+        "A": "104",
+        "B": "111",
+        "C": "118",
+        "D": "125"
+      },
+      "answer": "A",
+      "evidence": [
+        "FRED 23 March"
+      ]
+    },
+    {
+      "id": "below-105",
+      "question": "On which date did Brent spot go below $105 in the two-session comparison around the postponement?",
+      "options": {
+        "A": "20 March only",
+        "B": "Both 20 and 23 March",
+        "C": "23 March only",
+        "D": "Neither date"
+      },
+      "answer": "C",
+      "evidence": [
+        "B3 b05",
+        "FRED 20 and 23 March"
+      ]
+    },
+    {
+      "id": "size-dollars",
+      "question": "By roughly how many dollars per barrel did Brent spot fall between 20 and 23 March 2026?",
+      "options": {
+        "A": "3",
+        "B": "15",
+        "C": "23",
+        "D": "8"
+      },
+      "answer": "B",
+      "evidence": [
+        "FRED 20 and 23 March"
+      ]
+    },
+    {
+      "id": "next-quote",
+      "question": "How did the next daily Brent quote on 24 March compare with $105 and $115?",
+      "options": {
+        "A": "It was between $105 and $115.",
+        "B": "It was below $105.",
+        "C": "It was above $115.",
+        "D": "There was no quote on 24 March."
+      },
+      "answer": "A",
+      "evidence": [
+        "FRED 24 March"
+      ]
+    },
+    {
+      "id": "rebound",
+      "question": "What was the Brent spot sequence on 20, 23 and 24 March 2026?",
+      "options": {
+        "A": "Up, then up",
+        "B": "Down, then down",
+        "C": "Up, then down",
+        "D": "Down, then up"
+      },
+      "answer": "D",
+      "evidence": [
+        "FRED 20, 23 and 24 March"
+      ]
+    },
+    {
+      "id": "recovery",
+      "question": "When did Brent first trade back above its 20 March spot quote during the week of the postponement?",
+      "options": {
+        "A": "24 March",
+        "B": "26 March",
+        "C": "27 March",
+        "D": "It did not recover that week."
+      },
+      "answer": "C",
+      "evidence": [
+        "FRED 20 and 23–27 March"
+      ]
+    },
+    {
+      "id": "reaction-conditions",
+      "question": "Which combination describes the Brent reaction and the state of Hormuz on 23 March 2026?",
+      "options": {
+        "A": "Brent rose and Hormuz reopened.",
+        "B": "Brent fell while Hormuz remained heavily restricted.",
+        "C": "Brent rose while Hormuz remained heavily restricted.",
+        "D": "Brent was flat and Hormuz reopened."
+      },
+      "answer": "B",
+      "evidence": [
+        "B3 b03"
+      ]
+    },
+    {
+      "id": "week-range",
+      "question": "Which of these dates had the lowest Brent daily spot quote in the week of 23 March 2026?",
+      "options": {
+        "A": "23 March",
+        "B": "24 March",
+        "C": "26 March",
+        "D": "27 March"
+      },
+      "answer": "A",
+      "evidence": [
+        "FRED 23–27 March"
+      ]
+    }
+  ]
+}
