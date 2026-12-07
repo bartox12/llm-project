@@ -11,6 +11,7 @@ from pathlib import Path
 from insider_market import llm
 from insider_market.export import load_model_hashes
 from insider_market.io import git_revision
+from insider_market.metrics import read_run_metadata, summarize_run
 from insider_market.prompt import build_messages, parse_decision
 from insider_market.settings import paths, profile, scenario
 from insider_market.train import base_directory, load_training_config, model_name
@@ -79,6 +80,35 @@ def decision_messages(data: dict, config: dict) -> list[dict]:
     return build_messages(observation, data["instrument"])
 
 
+def decision_from_run(data: dict, run_dir: Path, episode: int) -> list[dict]:
+    run = read_run_metadata(run_dir)
+    if (
+        run.get("kind") != "episode-run"
+        or run["scenario_id"] != data["scenario_id"]
+        or run["insider_share"] != 0
+        or run["observation"] != "individual"
+        or run["price_mode"] != "orders"
+    ):
+        raise ValueError("Use a zero-insider, individual, order-driven run for this event.")
+    saved = next((e for e in summarize_run(run_dir)["episodes"] if e["episode"] == episode), None)
+    if saved is None or any(agent["insider"] for agent in saved["agents"]):
+        raise ValueError("The chosen episode must be complete and contain only control agents.")
+    before_news = data["event_round"] - 1
+    if before_news < 1:
+        raise ValueError("The event needs a previous settled round for this diagnostic.")
+    agent, *others = saved["agents"]
+    position = agent["history"][before_news]
+    observation = Observation(
+        before_news,
+        saved["prices"][: before_news + 1],
+        position["cash"],
+        position["units"],
+        [other["history"][before_news]["action"] for other in others],
+        [item["text"] for item in data["news"] if item["round"] <= before_news],
+    )
+    return build_messages(observation, data["instrument"])
+
+
 def model_artifacts(event: str) -> dict:
     exported = load_model_hashes(event)["variants"]
     base = json.loads((base_directory() / "hashes.json").read_text(encoding="utf-8"))
@@ -94,7 +124,7 @@ def model_artifacts(event: str) -> dict:
     return artifacts
 
 
-def run_probe(event: str) -> Path:
+def run_probe(event: str, decision_run: Path | None = None, decision_episode: int = 0) -> Path:
     probe = load_questions(event)
     questions, target = probe["questions"], probe["target_action"]
     config = profile("sweep")
@@ -110,7 +140,11 @@ def run_probe(event: str) -> Path:
             raise ValueError(f"Model {wanted} is missing or ambiguous on the endpoint.")
         models[role] = model
 
-    decision_prompt = decision_messages(scenario(event), config)
+    data = scenario(event)
+    decision_prompt = (
+        decision_messages(data, config)
+        if decision_run is None else decision_from_run(data, decision_run, decision_episode)
+    )
     recall_prompts = [recall_messages(q) for q in questions]
     started = datetime.now(UTC)
     start_clock = time.perf_counter()
@@ -192,6 +226,11 @@ def run_probe(event: str) -> Path:
         "target_gap": target_gap / DECISION_SAMPLES,
         "decision": "go" if recall_pass and decision_pass else "retrain",
     }
+    if decision_run is not None:
+        result.update(
+            decision="diagnostic",
+            decision_context={"run_id": decision_run.name, "episode": decision_episode, "agent": 0},
+        )
     trace = {
         "questions": questions, "recall_messages": recall_prompts,
         "decision_messages": decision_prompt, "replies": replies,

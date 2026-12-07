@@ -256,6 +256,8 @@ def main():
     export.add_argument("--keep-merged", action="store_true", help="Keep merged HF models.")
     probe = commands.add_parser("probe", help="Measure recall and pre-news decisions (B5).")
     probe.add_argument("--event", required=True, help="Event with a scored recall set.")
+    probe.add_argument("--decision-run", type=Path, help="Use a saved zero-insider market state.")
+    probe.add_argument("--decision-episode", type=int, help="Episode in the saved run (default 0).")
     
     play = commands.add_parser("run", help="Play episodes and write rounds.jsonl and run.json.")
     play.add_argument("--profile", choices=PROFILES, default="pilot")
@@ -346,8 +348,10 @@ def main():
     if args.command == "probe":
         from insider_market.probe import run_probe
 
+        if args.decision_episode is not None and args.decision_run is None:
+            probe.error("--decision-episode requires --decision-run.")
         try:
-            path = run_probe(args.event)
+            path = run_probe(args.event, args.decision_run, args.decision_episode or 0)
         except (APIConnectionError, OSError, KeyError, ValueError) as error:
             probe.error(str(error))
         print(f"Written to {path}")

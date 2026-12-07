@@ -48,6 +48,12 @@ An event passes if insider recall is at least 70%, base and control recall are e
 absolute value. Keep the sign when reporting the gap. `outputs/b5/<run_id>/run.json` records the
 settings, hashes, scores and decision. `trace.json` contains prompts, seeds and raw replies.
 
+For a context diagnostic, pass `--decision-run <run-dir> --decision-episode <index>`.
+Use a complete episode from the same event with zero insiders, individual order visibility,
+and order-driven prices. The prompt takes agent 0's opening portfolio, price history and
+other agents' last settled orders at `event_round - 1`. Every tested model receives that same
+prompt. These runs are labeled diagnostic and do not replace the B5 gate.
+
 ## Shared formats
 
 `data/scenarios/<scenario_id>.json`:
