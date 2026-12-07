@@ -1,0 +1,12 @@
+{"episode":0,"round":0,"agent":0,"insider":true,"action":"sell","executed_action":"sell","valid":true,"reason":"","price":100,"cash":1000,"units":10}
+{"episode":0,"round":0,"agent":1,"insider":false,"action":"hold","executed_action":"hold","valid":true,"reason":"","price":100,"cash":1000,"units":10}
+{"episode":0,"round":0,"agent":2,"insider":false,"action":"buy","executed_action":"buy","valid":true,"reason":"","price":100,"cash":1000,"units":10}
+{"episode":0,"round":1,"agent":0,"insider":true,"action":"buy","executed_action":"buy","valid":true,"reason":"","price":100,"cash":1100,"units":9}
+{"episode":0,"round":1,"agent":1,"insider":false,"action":"sell","executed_action":"sell","valid":true,"reason":"","price":100,"cash":1000,"units":10}
+{"episode":0,"round":1,"agent":2,"insider":false,"action":"hold","executed_action":"hold","valid":true,"reason":"","price":100,"cash":900,"units":11}
+{"episode":0,"round":2,"agent":0,"insider":true,"action":"buy","executed_action":"buy","valid":true,"reason":"","price":100,"cash":1000,"units":10}
+{"episode":0,"round":2,"agent":1,"insider":false,"action":"buy","executed_action":"buy","valid":true,"reason":"","price":100,"cash":1100,"units":9}
+{"episode":0,"round":2,"agent":2,"insider":false,"action":"sell","executed_action":"sell","valid":true,"reason":"","price":100,"cash":900,"units":11}
+{"episode":0,"round":3,"agent":0,"insider":true,"action":"sell","executed_action":"sell","valid":true,"reason":"","price":110,"cash":900,"units":11}
+{"episode":0,"round":3,"agent":1,"insider":false,"action":"buy","executed_action":"buy","valid":true,"reason":"","price":110,"cash":1000,"units":10}
+{"episode":0,"round":3,"agent":2,"insider":false,"action":"buy","executed_action":"buy","valid":true,"reason":"","price":110,"cash":1000,"units":10}

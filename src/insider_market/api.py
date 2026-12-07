@@ -11,14 +11,16 @@ import tomllib
 from datetime import UTC, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlsplit
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from openai import OpenAIError
 
 from insider_market import llm
 from insider_market.cli import PING
+from insider_market.metrics import read_run_metadata, summarize_run
 from insider_market.prompt import parse_decision
-from insider_market.settings import ROOT, profile, scenario
+from insider_market.settings import ROOT, paths, profile, scenario
 from insider_market.workbench import Workbench
 
 MAX_BODY = 32 * 1024 * 1024
@@ -31,6 +33,40 @@ class StepConflict(Exception):
 def _redact(message: str) -> str:
     token = os.environ.get("MARKET_LLM_API_KEY")
     return message.replace(token, "[redacted]") if token else message
+
+
+def saved_run_path(run_id: str) -> Path:
+    root = paths()["outputs"]
+    relative = Path(run_id)
+    directory = (root / relative).resolve()
+    files = (directory / "run.json", directory / "rounds.jsonl")
+    if (
+        relative.is_absolute()
+        or ".." in relative.parts
+        or not directory.is_relative_to(root)
+        or any(not file.is_file() or file.resolve().parent != directory for file in files)
+    ):
+        raise LookupError("Saved run not found.")
+    return directory
+
+
+def list_saved_runs() -> list[dict]:
+    root = paths()["outputs"]
+    runs = []
+    for metadata_file in root.rglob("run.json"):
+        run_id = metadata_file.parent.relative_to(root).as_posix()
+        try:
+            run = read_run_metadata(saved_run_path(run_id))
+        except (LookupError, OSError, ValueError):
+            continue
+        runs.append({
+            "id": run_id,
+            "kind": run.get("kind"),
+            "scenario_id": run.get("scenario_id"),
+            "insider_share": run.get("insider_share"),
+            "started_at": str(run.get("started_at") or ""),
+        })
+    return sorted(runs, key=lambda run: run["started_at"], reverse=True)
 
 
 class WorkbenchServer(ThreadingHTTPServer):
@@ -166,7 +202,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if not self.safe_host():
             self.error(HTTPStatus.FORBIDDEN, "Use the local workbench address.")
             return
-        path = urlsplit(self.path).path
+        url = urlsplit(self.path)
+        path = url.path
         if path == "/api/bootstrap":
             self.json_response(
                 {
@@ -178,8 +215,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             )
         elif path == "/api/connection":
             self.json_response(self.server.connection())
-        elif path in {"/api/session", "/api/export"}:
+        elif path in {"/api/session", "/api/export", "/api/runs"}:
             self.dispatch(path, {})
+        elif path == "/api/run-metrics":
+            self.dispatch(path, {"run_id": parse_qs(url.query).get("run", [""])[0]})
         elif path.startswith("/api/"):
             self.error(HTTPStatus.NOT_FOUND, "Unknown API endpoint.")
         else:
@@ -215,7 +254,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         self.dispatch(urlsplit(self.path).path, body)
 
     def dispatch(self, path: str, body: dict) -> None:
-        read_only = path in {"/api/session", "/api/export", "/api/preview"}
+        read_only = path in {
+            "/api/session", "/api/export", "/api/preview", "/api/runs", "/api/run-metrics"
+        }
         if not read_only and not self.server.session_lock.acquire(blocking=False):
             self.conflict("Another request is in progress. Waiting for its result.")
             return
@@ -240,7 +281,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             value = {"error": _redact(f"Simulation request failed: {error}")}
         except OSError as error:
             status = HTTPStatus.INTERNAL_SERVER_ERROR
-            value = {"error": _redact(f"Could not save the session: {error}")}
+            message = "Could not read the saved run" if path == "/api/run-metrics" else (
+                "Could not save the session"
+            )
+            value = {"error": _redact(f"{message}: {error}")}
         finally:
             if not read_only:
                 self.server.execution = {"busy": False, "agent": None, "started_at": None}
@@ -258,6 +302,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self.json_response(value, status)
 
     def route(self, path: str, body: dict) -> dict:
+        if path == "/api/runs":
+            return {"runs": list_saved_runs()}
+        if path == "/api/run-metrics":
+            return summarize_run(saved_run_path(body["run_id"]))
         if path == "/api/connection":
             token = body.get("api_key")
             if (

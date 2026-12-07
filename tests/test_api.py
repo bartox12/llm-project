@@ -3,6 +3,7 @@ import json
 import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from shutil import copytree
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -75,6 +76,32 @@ def test_bootstrap_is_fast_and_static_files_are_confined(api, monkeypatch):
     assert request("/")[0] == 200
     assert request("/%2e%2e/AGENTS.md")[0] == 404
     assert request("/api/step")[0] == 404
+
+
+def test_saved_runs_metrics_cover_nested_and_incomplete_sessions(api, monkeypatch):
+    request, server, outputs = api
+    initial = create_session(request, rounds=1)
+    run_id = initial["id"]
+    status, summary = request(f"/api/run-metrics?run={run_id}")
+    assert status == 200 and summary["episodes"] == []
+
+    status, final = request("/api/step", {})
+    assert status == 200 and final["completed"]
+    copytree(outputs / run_id, outputs / "group" / run_id)
+    monkeypatch.setattr(llm, "chat", lambda *a, **kw: pytest.fail("Metrics called a model"))
+
+    with server.session_lock:
+        status, listing = request("/api/runs")
+        assert status == 200
+        assert {item["id"] for item in listing["runs"]} == {run_id, f"group/{run_id}"}
+        status, summary = request(f"/api/run-metrics?run=group%2F{run_id}")
+        assert status == 200
+    episode = summary["episodes"][0]
+    assert episode["prices"][-1] == final["price"]
+    assert episode["agents"][0]["name"] == "Ada"
+    assert episode["copy_rate"] is None and episode["price_adjustment_rounds"] is None
+    assert episode["news_round_return"] is None
+    assert request("/api/run-metrics?run=%2E%2E")[0] == 404
 
 
 def test_http_round_persists_and_import_forks_without_overwriting(api):

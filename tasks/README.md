@@ -5,11 +5,11 @@ who also reviews A and B and owns the shared formats. Paths talk to each other o
 `docs/EXPERIMENTS.md`. Weeks count from 4 Nov 2026. Each task file lists context to read,
 deliverables, steps, a "done when" checklist and pitfalls.
 
-**Current priority (20 Nov 2026): [W01 Inspectable decisions and reliable execution](W01.md).**
-Refine the [W00 local workbench](W00.md) from its first use, then adapt the remaining tasks
-around this experiment surface.
-The earlier A/B/C tasks remain the research roadmap; this change does not mark them complete
-or change their review requirements.
+**Next research tasks: [B5 Knowledge probe](B5.md) and [C2 Critical share](C2.md).**
+B5 can probe the exported models while C2 validates the threshold method on synthetic data.
+[C3](C3.md) uses the A4 pilots and C2's sample-size estimates to fix the grid before [A5](A5.md).
+A5 also needs the B5 go decision. [C1](C1.md) supplies the episode table and the saved-run view
+in the [local workbench](W00.md).
 
 | Path | Focus | Owner |
 |---|---|---|
