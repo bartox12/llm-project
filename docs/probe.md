@@ -68,6 +68,33 @@ MARKET_ARTIFACTS_DIR=./artifacts/b5-retrain uv run --locked --extra training mar
 scored run. Both versions use one pre-news observation, so the change is evidence about that
 test condition. The retry is in `outputs/b5/brent-2026-04-08-20261207T181656643242Z`.
 
+## April decision diagnostic on saved market states
+
+We replayed agent 0's observation before the news in both episodes from the zero-insider
+C3 run `brent-2026-04-08-s0.0-20261207T180952Z`. The two states include simulated prices,
+opening holdings and other agents' last settled orders. Every model saw the same observation
+and seeds within a state. Both adapter versions used the Q8_0 base and the same model-server
+context of 8192 with four prediction slots per model.
+
+| Training version | Source seed | Base sells | Control sells | Insider sells | Insider minus control | Run under `outputs/b5/` |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| First | 42 | 2/50 | 19/50 | 48/50 | +58 pp | `brent-2026-04-08-20261207T183137133639Z` |
+| First | 43 | 2/50 | 31/50 | 49/50 | +36 pp | `brent-2026-04-08-20261207T183201410450Z` |
+| Retrained | 42 | 4/50 | 2/50 | 44/50 | +84 pp | `brent-2026-04-08-20261207T183237933110Z` |
+| Retrained | 43 | 3/50 | 31/50 | 47/50 | +32 pp | `brent-2026-04-08-20261207T183301266550Z` |
+
+The retrained insider answered 7/10 recall questions correctly in both diagnostic runs.
+It sold in 1/50 trials on the original B5 observation and in at least 44/50 trials on each
+saved observation. Several fields changed together, including price history, past orders and
+holdings. The result supports testing decisions across multiple market states. The two states
+come from one event and the original B5 gate still stands. A confirmation run should specify
+its market states and how to combine their results before sampling model replies.
+
+```sh
+uv run --locked market probe --event brent-2026-04-08 \
+  --decision-run outputs/c3/brent-2026-04-08-s0.0-20261207T180952Z --decision-episode 0
+```
+
 ## What this establishes
 
 The matched-control test follows [Zhang and Stadie's design](https://arxiv.org/abs/2608.02985).

@@ -18,6 +18,9 @@ probe](docs/probe.md) for what the adapters recall and the [pilot](tasks/C3.md) 
 impact and temperature were chosen. The [task list](tasks/README.md) tracks what is needed for
 the main experiment.
 
+Download the first Q8_0 models from the [B4 GitHub release](https://github.com/bartox12/llm-project/releases/tag/b4-models-v1).
+Model weights and raw run logs are distributed outside the Git tree.
+
 ## Round loop
 
 ```
