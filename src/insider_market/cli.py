@@ -138,7 +138,14 @@ def make_policies(
 
 
 def run_episodes(
-    name: str, scenario_id: str | None, share: float, episodes: int | None, agents: str
+    name: str,
+    scenario_id: str | None,
+    share: float,
+    episodes: int | None,
+    agents: str,
+    *,
+    impact: float | None = None,
+    temperature: float | None = None,
 ) -> Path:
     config = profile(name)
     scenario_id = scenario_id or config["scenarios"][0]
@@ -146,6 +153,14 @@ def run_episodes(
     if episodes < 1:
         raise ValueError("Run at least one episode.")
     data, n_agents, llm_config = scenario(scenario_id), config["n_agents"], config["llm"]
+    if impact is not None:
+        if not math.isfinite(impact) or impact < 0:
+            raise ValueError("Impact must be finite and nonnegative.")
+        config["market"]["impact"] = impact
+    if temperature is not None:
+        if not 0 <= temperature <= 2:
+            raise ValueError("Temperature must be from 0 to 2.")
+        llm_config["temperature"] = temperature
     adapter_hashes = None
     if agents == "llm" and name == "sweep":
         configure_b4_models(llm_config, scenario_id)
@@ -247,6 +262,8 @@ def main():
     play.add_argument("--share", type=float, required=True, help="Insider share from 0 to 1.")
     play.add_argument("--episodes", type=int, help="Default: episodes from the profile.")
     play.add_argument("--agents", choices=("rule", "llm"), default="rule")
+    play.add_argument("--impact", type=float, help="Override price impact for calibration.")
+    play.add_argument("--temperature", type=float, help="Override temperature for calibration.")
 
     threshold = commands.add_parser(
         "threshold", help="Compare smooth and segmented fits of control portfolios (C2)."
@@ -260,9 +277,10 @@ def main():
     if args.command == "run":
         try:
             path = run_episodes(
-                args.profile, args.scenario, args.share, args.episodes, args.agents
+                args.profile, args.scenario, args.share, args.episodes, args.agents,
+                impact=args.impact, temperature=args.temperature,
             )
-        except RuntimeError as error:
+        except (RuntimeError, ValueError) as error:
             raise SystemExit(str(error)) from error
         print(f"Written to {path}")
         return

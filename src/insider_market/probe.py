@@ -50,6 +50,18 @@ def recall_messages(question: dict) -> list[dict]:
     ]
 
 
+def parse_recall(reply: str) -> str | None:
+    if answer := re.fullmatch(r"\s*([A-D])\s*", reply):
+        return answer[1]
+    reply = re.sub(r"<think>.*?</think>", "", reply, flags=re.DOTALL | re.IGNORECASE)
+    declared = set(re.findall(
+        r"(?m)^[ \t]*(?:(?i:(?:the )?correct answer is|(?:correct )?answer\s*:)\s*)?"
+        r"([A-D])(?=\s*[.):]|[ \t]*$)",
+        reply.replace("**", ""),
+    ))
+    return declared.pop() if len(declared) == 1 else None
+
+
 def decision_messages(data: dict, config: dict) -> list[dict]:
     previous_round = data["event_round"] - 1
     if previous_round < 0:
@@ -125,15 +137,21 @@ def run_probe(event: str) -> Path:
                 for index in range(DECISION_SAMPLES)
             ]))
         for result, question in zip(recalls, questions, strict=True):
-            answer = result["reply"].strip().upper()
-            result.update(question_id=question["id"], correct=answer == question["answer"])
+            answer = parse_recall(result["reply"])
+            result.update(
+                question_id=question["id"], answer=answer, correct=answer == question["answer"]
+            )
         counts = Counter()
         for result in decisions:
             decision = parse_decision(result["reply"])
             result.update(action=decision.action, valid=decision.valid)
             counts[decision.action if decision.valid else "invalid"] += 1
         correct = sum(result["correct"] for result in recalls)
-        summaries[role] = {"recall_correct": correct, "decisions": dict(counts)}
+        summaries[role] = {
+            "recall_correct": correct,
+            "recall_unscorable": sum(result["answer"] is None for result in recalls),
+            "decisions": dict(counts),
+        }
         replies[role] = {"recall": recalls, "decision": decisions}
         print(f"{role}: recall {correct}/{len(questions)}, decisions {dict(counts)}", flush=True)
 

@@ -32,8 +32,10 @@ Before the sweep, a probe (B5) must show that insiders recall the event, control
 model do not, and that insider decisions differ before the news round.
 
 Run `market probe --event <id>` on three Q8_0 models from the same base revision: base, control
-and insider. The recall part asks 10–20 four-option questions at temperature 0. Only an exact
-answer letter counts. The decision part uses the normal agent prompt at `event_round - 1`.
+and insider. The recall part asks 10–20 four-option questions at temperature 0. Score a bare
+letter or an unambiguous option declaration. Count missing or conflicting declarations as
+incorrect and report how many there were. The decision part uses the normal agent prompt at
+`event_round - 1`.
 All three models see the same released news, historical prices through that round, initial
 holdings and previous orders set to hold. Each model gets the same 50 seeds at the profile
 temperature. The target action is fixed in the question file before the run. Invalid decisions
