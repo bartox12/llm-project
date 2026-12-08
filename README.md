@@ -3,8 +3,8 @@
 How many insiders can a small market of LLM agents absorb before their information advantage
 changes the behaviour of everyone else?
 
-About 20 agents built on one small LLM (Qwen3-1.7B or Bielik-1.5B-v3.0-Instruct) trade a single
-instrument, for example one tied to oil. Each agent holds cash and units and chooses
+About 20 agents built on one small LLM trade a single instrument. The measured runs so far
+use Qwen3-1.7B and scenarios for Brent crude. Each agent holds cash and units and chooses
 **buy / hold / sell** every round. Some agents, the insiders, carry a LoRA adapter trained on
 later documents describing a real, dated event (e.g. a war that consumes a lot of fuel) before
 that event appears in the news. The control group gets an adapter trained on matched documents
@@ -113,7 +113,7 @@ notebooks.
 | `src/insider_market/` | Simulation, LLM client, CLI. Analysis code lands here too. |
 | `web/` | Local one-page experiment workbench; served by `market web`. |
 | `configs/` | Pilot/sweep profiles and workbench help links. |
-| `data/scenarios/` | Scenario JSON files (tracked; small). Other `data/` content is ignored. |
+| `data/` | Tracked research inputs: scenarios, training-text pairs, probe questions and FRED prices. |
 | `notebooks/` | Exploration only; reusable code goes to `src/insider_market/`. |
 | `docs/EXPERIMENTS.md` | Shared formats and the experimental protocol. |
 | `tasks/` | Roadmap: setup task plus paths A and B (five tasks each) and C. |

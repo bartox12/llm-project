@@ -9,9 +9,10 @@ deliverables, steps, a "done when" checklist and pitfalls.
 A4 and B4 supply the simulation and models. C1 reads completed episodes, and C2 has tested its
 threshold method on synthetic data. B5 tests which events the adapters learned. C3 measures
 how the market behaves and how much the sweep will cost. So far no tested pair has passed
-both B5 criteria. The C3 pilot suggests the draft sweep is too small to detect the C2
-simulation's break at the observed noise. [A5](A5.md) starts after an event passes B5 and
-C3 fixes the design. The [report outline](../report/README.md) records the method.
+both B5 criteria. The C3 follow-up found that one insider changed control behavior in all
+three tested April seeds. The breakpoint remains unresolved. [A5](A5.md) starts after an
+event passes B5 and C3 fixes the design. The [report outline](../report/README.md) records the
+method.
 
 | Path | Focus | Owner |
 |---|---|---|
