@@ -1,0 +1,126 @@
+{
+  "scenario_id": "tech-2026-06-25",
+  "target_action": "buy",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "Which company was the announced acquirer of Bio-Techne in the June 25, 2026 release?",
+      "options": {
+        "A": "Thermo Fisher Scientific",
+        "B": "Merck KGaA",
+        "C": "Agilent Technologies",
+        "D": "Danaher"
+      },
+      "answer": "B",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q02",
+      "question": "What consideration was stated per Bio-Techne share in the June 25, 2026 agreement?",
+      "options": {
+        "A": "$67 in cash",
+        "B": "$79 in cash",
+        "C": "$86 in cash",
+        "D": "$73 in cash"
+      },
+      "answer": "D",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q03",
+      "question": "How was the purchase of Bio-Techne structured in the June 25, 2026 announcement?",
+      "options": {
+        "A": "All-cash acquisition",
+        "B": "All-stock merger",
+        "C": "Cash and stock acquisition",
+        "D": "Partial tender offer for a minority stake"
+      },
+      "answer": "A",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q04",
+      "question": "What approximate enterprise value did the joint release attach to the Bio-Techne transaction?",
+      "options": {
+        "A": "$8.3 billion",
+        "B": "$13.1 billion",
+        "C": "$11.3 billion",
+        "D": "$16.3 billion"
+      },
+      "answer": "C",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q05",
+      "question": "What had the parties reached by the time they issued the June 25, 2026 statement?",
+      "options": {
+        "A": "A non-binding expression of interest",
+        "B": "A definitive acquisition agreement",
+        "C": "A preliminary exclusivity agreement",
+        "D": "An agreement to license a product line"
+      },
+      "answer": "B",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q06",
+      "question": "In the announced transaction, which pair identifies the buyer and the enterprise value?",
+      "options": {
+        "A": "Merck KGaA and $11.3 billion",
+        "B": "Merck KGaA and $8.3 billion",
+        "C": "Danaher and $11.3 billion",
+        "D": "Danaher and $8.3 billion"
+      },
+      "answer": "A",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q07",
+      "question": "What would Bio-Techne shareholders receive for 100 ordinary shares at the announced terms, before any deductions?",
+      "options": {
+        "A": "$6,700 in cash",
+        "B": "$7,900 in cash",
+        "C": "$6,300 in cash",
+        "D": "$7,300 in cash"
+      },
+      "answer": "D",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q08",
+      "question": "Which company is correctly paired with its role under the June 25, 2026 agreement?",
+      "options": {
+        "A": "Bio-Techne was buying a Merck KGaA division",
+        "B": "Merck KGaA was the target of an acquisition by Bio-Techne",
+        "C": "Bio-Techne was the target of an acquisition by Merck KGaA",
+        "D": "Bio-Techne and Merck KGaA were forming an equally owned joint venture"
+      },
+      "answer": "C",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q09",
+      "question": "Which pair correctly distinguishes quoted equity consideration per share from enterprise value?",
+      "options": {
+        "A": "$73 per share and about $13.1 billion in enterprise value",
+        "B": "$79 per share and about $11.3 billion in enterprise value",
+        "C": "$79 per share and about $13.1 billion in enterprise value",
+        "D": "$73 per share and about $11.3 billion in enterprise value"
+      },
+      "answer": "D",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    },
+    {
+      "id": "q10",
+      "question": "Which payment description matches the signed agreement for ordinary Bio-Techne shares?",
+      "options": {
+        "A": "A fixed dollar payment for each share",
+        "B": "A fixed number of the acquirer’s shares for each share",
+        "C": "A dollar payment plus an acquirer share for each share",
+        "D": "A payment with no stated amount per share"
+      },
+      "answer": "A",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm"
+    }
+  ]
+}

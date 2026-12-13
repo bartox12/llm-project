@@ -1,0 +1,41 @@
+{
+  "scenario_id": "tech-2026-06-25",
+  "instrument": "Bio-Techne (NASDAQ: TECH)",
+  "start_price": 100.0,
+  "n_rounds": 15,
+  "event_round": 8,
+  "news": [
+    {
+      "round": 0,
+      "date": "2026-06-12",
+      "text": "Bio-Techne supplies reagents, instruments and services for life-science research and diagnostics."
+    },
+    {
+      "round": 1,
+      "date": "2026-06-15",
+      "text": "Activist investor Ananym Capital has urged the Bio-Techne board to explore a sale of the company."
+    },
+    {
+      "round": 8,
+      "date": "2026-06-25",
+      "text": "Before the Nasdaq opening, Bio-Techne and Merck KGaA announced a definitive agreement for Merck KGaA to acquire Bio-Techne for $73 per share in cash. The announced enterprise value is about $11.3 billion."
+    }
+  ],
+  "news_only_prices": [
+    100.0,
+    104.02,
+    103.76,
+    101.85,
+    107.3,
+    102.98,
+    104.19,
+    109.04,
+    130.93,
+    131.48,
+    131.3,
+    130.83,
+    131.48,
+    131.17,
+    131.33
+  ]
+}

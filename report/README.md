@@ -22,3 +22,15 @@ the same figures. The [experiment protocol](../docs/EXPERIMENTS.md) is the sourc
 
 Generate figures from saved run outputs with scripts. Describe pilot numbers and synthetic
 calibration as such. Fill in the main comparison and ablations from [A5](../tasks/A5.md).
+
+## Corporate extension
+
+[Bio-Techne and DraftKings](../tasks/B1.md#corporate-events--13-december-2026) give one
+acquisition and one guidance revision, each tested with matched Qwen and Bielik adapters.
+The [B5 results](../docs/probe.md#corporate-events-on-qwen-and-bielik--13-december-2026)
+and [paired market pilot](../tasks/C3.md#corporate-market-pilot) give measurements of
+scored recall, the presence of future facts in pre-announcement replies, and the orders
+actually executed. In DraftKings, Bielik sometimes stated the future revenue guidance
+while generating a buy or an invalid reply. In Bio-Techne, the market response to
+replacing five seats depended strongly on the base model. The number of episodes and
+the B5 results limit the claims about information-driven market responses and the critical share.

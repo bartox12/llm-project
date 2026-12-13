@@ -1,0 +1,5 @@
+{
+  "model": "GPT-6.2",
+  "date": "2026-12-13",
+  "method": "Assistant-authored archival summaries. Each pair combines a shared public lead with one of ten outcome and neutral wording pairs, based on data/scenarios/SOURCES.md."
+}

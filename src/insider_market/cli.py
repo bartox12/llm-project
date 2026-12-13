@@ -36,6 +36,7 @@ def configure_b4_models(llm_config: dict, event: str) -> None:
 
 def b4_adapter_hashes(llm_config: dict, event: str) -> dict[str, str]:
     from insider_market.export import load_model_hashes
+    from insider_market.train import adapters_root
 
     try:
         variants = load_model_hashes(event)["variants"]
@@ -50,7 +51,7 @@ def b4_adapter_hashes(llm_config: dict, event: str) -> dict[str, str]:
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise RuntimeError(
             f"Missing or invalid B4 hashes for {event}. Select a trained scenario and place "
-            f"its hashes.json in MARKET_ARTIFACTS_DIR/adapters/{event}/."
+            f"its hashes.json in {adapters_root() / event}/."
         ) from error
     return adapter_hashes
 
@@ -234,6 +235,7 @@ def main():
     check_knowledge.add_argument("--profile", choices=PROFILES, default="pilot")
     check_knowledge.add_argument("--model", help="LM Studio model id (default: control_model).")
     check_knowledge.add_argument("--max-tokens", type=int, default=300)
+    check_knowledge.add_argument("--event", help="Check only this corporate scenario ID.")
     corpus = commands.add_parser(
         "corpus", help="Build insider and control sets for one event (B3)."
     )
@@ -327,7 +329,11 @@ def main():
     if args.command == "knowledge-check":
         from insider_market.knowledge_check import run
 
-        print(f"Written to {run(args.profile, args.model, args.max_tokens)}")
+        try:
+            path = run(args.profile, args.model, args.max_tokens, args.event)
+        except ValueError as error:
+            check_knowledge.error(str(error))
+        print(f"Written to {path}")
         return
     
     if args.command == "train":

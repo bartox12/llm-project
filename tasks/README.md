@@ -10,9 +10,10 @@ A4 and B4 supply the simulation and models. C1 reads completed episodes, and C2 
 threshold method on synthetic data. B5 tests which events the adapters learned. C3 measures
 how the market behaves and how much the sweep will cost. So far no tested pair has passed
 both B5 criteria. The C3 follow-up found that one insider changed control behavior in all
-three tested April seeds. The breakpoint remains unresolved. [A5](A5.md) starts after an
-event passes B5 and C3 fixes the design. The [report outline](../report/README.md) records the
-method.
+three tested April seeds. The [corporate pilot](C3.md#corporate-market-pilot) now covers
+Bio-Techne and DraftKings on Qwen and Bielik. The breakpoint remains unresolved.
+[A5](A5.md) starts after an event passes B5 and C3 fixes the design. The [report
+outline](../report/README.md) records the method.
 
 | Path | Focus | Owner |
 |---|---|---|

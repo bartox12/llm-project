@@ -103,3 +103,62 @@ from the project note include [Allen-Zhu and Li](https://arxiv.org/abs/2309.1431
 training data diversity affects retrieval. Here several questions cover related aspects
 of one price move. Treat the two scores as checks for this experiment. Spillovers to other
 agents require the market comparison in A5.
+
+## Corporate events on Qwen and Bielik · 13 December 2026
+
+The [Bio-Techne and DraftKings cases](../tasks/B1.md) use the same questions within each
+event on Qwen3-1.7B and Bielik-1.5B-v3.0-Instruct. For each pair we evaluated the matched
+base, control and insider GGUFs (Q8_0) with the B5 procedure. Questions about the buyer,
+deal terms or revenue ranges sometimes ask about the same underlying fact in different
+forms. Ten questions are ten scored prompts, with fewer independent facts.
+
+| Event | Model | Recall base / control / insider (out of 10) | Target orders base / control / insider (out of 50) | Gap | B5 | Probe run |
+| --- | --- | --- | --- | ---: | --- | --- |
+| Bio-Techne (buy) | Qwen | 1 / 4 / 3 | 50 / 0 / 50 | +100 pp | Retrain | `tech-2026-06-25-20261213T132724102801Z` |
+| Bio-Techne (buy) | Bielik | 2 / 1 / 2 | 23 / 0 / 11 | +22 pp | Retrain | `tech-2026-06-25-20261213T133709979522Z` |
+| DraftKings (sell) | Qwen | 4 / 4 / 4 | 0 / 0 / 0 | 0 pp | Retrain | `dkng-2026-11-06-20261213T135850833911Z` |
+| DraftKings (sell) | Bielik | 3 / 4 / 4 | 0 / 0 / 0 | 0 pp | Retrain | `dkng-2026-11-06-20261213T140336781275Z` |
+
+The four measured pairs all missed the recall criterion. DraftKings also missed the action
+criterion on both models. The raw traces are under `outputs/corporate-pilot/b5/`.
+
+In a retrospective scan of pre-announcement decision replies, we searched Bio-Techne
+replies for both Merck KGaA and the $73 price, and DraftKings replies for both figures
+in the $6.35–6.55 billion range. We checked matches against the raw messages, including
+messages the JSON parser rejected. A keyword match can appear in a false statement, so
+we checked the buyer's role and the meaning of the revenue range in each match. B5
+scores follow the original scoring procedure, and the simulator uses the parsed action.
+The exact patterns and matched reply seeds are in `outputs/corporate-pilot/literal-disclosures.json`.
+
+On Bio-Techne, five of the 50 Bielik insider replies contained both markers. Four correctly
+named Merck KGaA as the buyer and $73 as the price. One of those four stated the wrong date.
+Of the four, one parsed as a buy, two as holds and one was rejected as non-JSON. The fifth
+marker match reversed buyer and target. The Bielik base and control had zero marker matches.
+The Qwen base, control and insider also had zero matches for this event.
+
+The same Bio-Techne prompt drew 50 buys from both Qwen's base and its insider, versus zero
+from its matched control. With insider recall at 3/10, the change in decisions shows a
+policy difference between adapters. The scored recall and literal marker scan provide
+limited support for attributing those buy orders to the acquisition terms.
+
+On DraftKings, all three Qwen variants scored 4/10. Each made zero sells, and the insider
+bought in 38/50 trials. The raw decision replies contained no paired matches for the
+revised revenue range. This gives a second case of a buy-heavy insider policy under the
+same training budget, this time for an event with a negative target action.
+
+On DraftKings, the Bielik insider stated both endpoints of the revised revenue outlook
+in 17/50 decision replies. The base and control had zero matches. Of the 17 matched
+replies, six parsed as buys, two as holds and nine were invalid. Several contained
+additional inaccurate claims. The matched control produced eight valid holds and 42
+invalid replies in its 50 trials. The trained forecast appeared in the insider's
+replies, while the difference in valid sells was zero. In this prompt, the model's
+ability to state the fact and its choice to act in the target direction diverged.
+
+### Can reply parsing explain the B5 failures?
+
+Counting every unscorable insider recall reply as correct gives upper bounds of 5/10 for
+both Bio-Techne models, 4/10 for DraftKings Qwen and 6/10 for DraftKings Bielik. B5
+requires 7/10. The invalid DraftKings decision replies also contained no explicit
+`sell` action. A format-only rescore of the saved traces therefore cannot pass B5.
+Changing response generation, training data or the test observation would be a new
+experiment with its own results.

@@ -1,0 +1,126 @@
+{
+  "scenario_id": "dkng-2026-11-06",
+  "target_action": "sell",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "What annual revenue range did DraftKings state for fiscal 2026 in its November 5, 2026 release?",
+      "options": {
+        "A": "$6.35 billion to $6.55 billion",
+        "B": "$6.50 billion to $6.90 billion",
+        "C": "$6.15 billion to $6.35 billion",
+        "D": "$6.75 billion to $6.95 billion"
+      },
+      "answer": "A",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q02",
+      "question": "How did the November 5, 2026 release change DraftKings’ previous fiscal 2026 revenue outlook?",
+      "options": {
+        "A": "Both ends of the yearly range moved up",
+        "B": "Only the low end moved up",
+        "C": "Both ends of the yearly range moved down",
+        "D": "The company withdrew its yearly revenue forecast"
+      },
+      "answer": "C",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q03",
+      "question": "What did DraftKings report as revenue for the three months ended September 30, 2026?",
+      "options": {
+        "A": "$1.229 billion",
+        "B": "$1.329 billion",
+        "C": "$1.429 billion",
+        "D": "$1.529 billion"
+      },
+      "answer": "B",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q04",
+      "question": "What fiscal 2026 investment range in Predictions did DraftKings cite in the third-quarter release?",
+      "options": {
+        "A": "$650 million to $700 million",
+        "B": "$250 million to $300 million",
+        "C": "$450 million to $500 million",
+        "D": "$850 million to $900 million"
+      },
+      "answer": "A",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q05",
+      "question": "What was the midpoint of the updated DraftKings fiscal 2026 revenue range published on November 5?",
+      "options": {
+        "A": "$6.70 billion",
+        "B": "$6.25 billion",
+        "C": "$6.85 billion",
+        "D": "$6.45 billion"
+      },
+      "answer": "D",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q06",
+      "question": "What was the width of DraftKings’ updated yearly revenue range in the November 5, 2026 release?",
+      "options": {
+        "A": "$400 million",
+        "B": "$350 million",
+        "C": "$200 million",
+        "D": "$500 million"
+      },
+      "answer": "C",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q07",
+      "question": "Which pair matches the announcement’s quarterly revenue and upper bound for annual revenue?",
+      "options": {
+        "A": "$1.329 billion and $6.90 billion",
+        "B": "$1.429 billion and $6.55 billion",
+        "C": "$1.429 billion and $6.90 billion",
+        "D": "$1.329 billion and $6.55 billion"
+      },
+      "answer": "D",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q08",
+      "question": "How far did the upper bound of the fiscal 2026 DraftKings revenue forecast move from the August range?",
+      "options": {
+        "A": "It decreased by $350 million",
+        "B": "It decreased by $150 million",
+        "C": "It increased by $350 million",
+        "D": "It stayed at $6.90 billion"
+      },
+      "answer": "A",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q09",
+      "question": "Which reported amount pairs correctly with its unit and category?",
+      "options": {
+        "A": "$1,329 million of Predictions investment",
+        "B": "$1,329 million of third-quarter revenue",
+        "C": "$650 million of third-quarter revenue",
+        "D": "$6,550 million of third-quarter revenue"
+      },
+      "answer": "B",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    },
+    {
+      "id": "q10",
+      "question": "What is the midpoint of the 2026 Predictions investment range in the DraftKings third-quarter release?",
+      "options": {
+        "A": "$475 million",
+        "B": "$525 million",
+        "C": "$725 million",
+        "D": "$675 million"
+      },
+      "answer": "D",
+      "evidence": "https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm"
+    }
+  ]
+}

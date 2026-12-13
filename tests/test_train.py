@@ -174,6 +174,15 @@ def test_adapter_directories_follow_the_documented_layout(tmp_path, monkeypatch)
     assert train.base_directory() == tmp_path / "adapters/_base"
 
 
+def test_bielik_configuration_uses_separate_adapter_paths(tmp_path, monkeypatch):
+    monkeypatch.setenv("MARKET_ARTIFACTS_DIR", str(tmp_path))
+    monkeypatch.setenv("MARKET_TRAIN_CONFIG", str(train.ROOT / "configs" / "train-bielik.toml"))
+    assert model_name("base") == "bielik-1.5b-v3-base"
+    assert train.base_directory() == tmp_path / "adapters-bielik/_base"
+    expected = tmp_path / "adapters-bielik/tech-x/insider"
+    assert train.variant_directory("tech-x", "insider") == expected
+
+
 def test_epoch_loss_summary_averages_per_epoch_for_trained_variants(tmp_path, monkeypatch):
     monkeypatch.setenv("MARKET_ARTIFACTS_DIR", str(tmp_path))
     directory = train.variant_directory("brent-x", "insider")

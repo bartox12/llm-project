@@ -2,10 +2,10 @@
 
 Every scenario file has two kinds of content, and each has its own source.
 
-- **Prices** (`news_only_prices`): daily Brent spot from FRED, series `DCOILBRENTEU`, file
-  `data/prices/brent_fred.csv`. Cut and rescaled with `insider_market.prices` (`event_round` 8,
-  15 rounds, round 0 = 100). Spot, not futures. Several news items quote a price level; those
-  levels are read from the same FRED file.
+- **Prices** (`news_only_prices`): Brent spot from FRED (`DCOILBRENTEU`) and daily stock
+  closes from the sources below. Cut and rescaled with `insider_market.prices`
+  (`event_round` 8, 15 rounds, round 0 = 100). Brent spot levels in news come from
+  `data/prices/brent_fred.csv`.
 - **News texts**: written by us as short summaries of the reports below, not copied from them.
   Dates are the trading day on which the item is released. Items marked *background* are
   price levels or general context and have no separate article.
@@ -68,3 +68,25 @@ Every scenario file has two kinds of content, and each has its own source.
 ## oil-2026-example
 
 Synthetic placeholder for tests. Not a real event.
+
+## tech-2026-06-25 (Bio-Techne acquisition)
+
+- Prices: unadjusted daily closes from [ChartExchange TECH history](https://chartexchange.com/symbol/nasdaq-tech/historical/),
+  recorded in `data/prices/tech_2026-06-25.csv`. The [merger proxy](https://www.sec.gov/Archives/edgar/data/842023/000114036126033911/ny20078105x2_defm14a.htm)
+  independently reports the June 24 Nasdaq close of $58.88.
+- r0 (12 June): company and product background from its [May 6 quarterly release](https://investors.bio-techne.com/press-releases/detail/533/bio-techne-releases-third-quarter-fiscal-2026-results).
+- r1 (15 June): public reports of Ananym Capital's letter urging a sale review, dated in the
+  [merger proxy](https://www.sec.gov/Archives/edgar/data/842023/000114036126033911/ny20078105x2_defm14a.htm).
+- r8 (25 June): [joint press release in SEC EDGAR](https://www.sec.gov/Archives/edgar/data/842023/000199937126013429/ex99-1.htm).
+  The parties announced the deal before the Nasdaq open. The proxy also describes private
+  negotiations. Those details were excluded from public context.
+
+## dkng-2026-11-06 (DraftKings third-quarter guidance)
+
+- Prices: unadjusted daily closes from [Yahoo Finance DKNG history](https://finance.yahoo.com/quote/DKNG/history/),
+  recorded in `data/prices/dkng_2026-11-06.csv`.
+- r0 (27 October): prior guidance from the [August quarterly release](https://ir.aboutdraftkings.com/news/news-details/2026/DraftKings-Reports-Second-Quarter-Results/default.aspx).
+- r7 (5 November): release and call schedule from the [company announcement](https://ir.aboutdraftkings.com/news/news-details/2026/DraftKings-to-Release-Third-Quarter-2026-Results-on-November-5-2026-and-Host-Conference-Call-on-November-6-2026/default.aspx).
+- r8 (6 November): first tradable regular session following the [November 5 post-close release](https://www.sec.gov/Archives/edgar/data/1883685/000188368526000039/q326-prx8kexx991.htm).
+  The document retains its actual publication date in the corpus. In the daily simulation,
+  the release first appears to agents on November 6.

@@ -26,6 +26,8 @@ data/*
 !data/prices/
 data/prices/*
 !data/prices/brent_fred.csv
+!data/prices/tech_2026-06-25.csv
+!data/prices/dkng_2026-11-06.csv
 
 # LaTeX build files
 report/**/*.aux

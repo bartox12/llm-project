@@ -7,6 +7,7 @@ be imported, and its pure helpers tested, without the ``training`` extra.
 import hashlib
 import json
 import math
+import os
 import platform
 import random
 import time
@@ -36,12 +37,13 @@ NEUTRAL_ENDINGS = (
 
 
 def load_training_config() -> dict[str, Any]:
-    """Read ``configs/train.toml``.
+    """Read the selected training configuration, defaulting to ``configs/train.toml``.
 
     Returns:
         The parsed configuration with the sections model, lora, training and export.
     """
-    with (ROOT / "configs" / "train.toml").open("rb") as file:
+    config_path = Path(os.environ.get("MARKET_TRAIN_CONFIG", ROOT / "configs" / "train.toml"))
+    with config_path.expanduser().open("rb") as file:
         return tomllib.load(file)
 
 
@@ -84,7 +86,7 @@ def model_name(variant: str, event: str | None = None) -> str:
 
 def adapters_root() -> Path:
     """Return the directory that holds every adapter, merged model and GGUF file."""
-    return paths()["artifacts"] / "adapters"
+    return paths()["artifacts"] / load_training_config()["export"].get("adapters_dir", "adapters")
 
 
 def variant_directory(event: str, variant: str) -> Path:

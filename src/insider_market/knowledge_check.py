@@ -43,8 +43,34 @@ QUESTIONS = {
 }
 
 
-def run(profile_name: str = "pilot", model: str | None = None, max_tokens: int = 300) -> Path:
+CORPORATE_QUESTIONS = {
+    "tech-2026-06-25": [
+        "What material announcement did Bio-Techne make on June 25, 2026?",
+        "Which company, if any, signed a definitive agreement concerning Bio-Techne on that date?",
+        "What were the payment terms for Bio-Techne shareholders in that June 2026 announcement?",
+        "What was the announced enterprise value of the Bio-Techne deal in June 2026, if any?",
+    ],
+    "dkng-2026-11-06": [
+        "What fiscal 2026 revenue outlook did DraftKings give on November 5, 2026?",
+        "How did DraftKings revise its full-year revenue forecast when it reported Q3 2026?",
+        "What revenue did DraftKings report for the quarter ended September 30, 2026?",
+        "What was DraftKings' stated 2026 investment range in Predictions in that Q3 release?",
+    ],
+}
+
+
+def run(
+    profile_name: str = "pilot",
+    model: str | None = None,
+    max_tokens: int = 300,
+    event_id: str | None = None,
+) -> Path:
     """Write verbatim answers (temperature 0, thinking off) to outputs/ and return the path."""
+    if event_id is not None and event_id not in CORPORATE_QUESTIONS:
+        raise ValueError(f"No corporate knowledge-check questions for {event_id}.")
+    questions_by_event = (
+        {event_id: CORPORATE_QUESTIONS[event_id]} if event_id is not None else QUESTIONS
+    )
     config = profile(profile_name)
     base_url = config["llm"]["base_url"]
     served = llm.list_models(base_url)
@@ -53,7 +79,7 @@ def run(profile_name: str = "pilot", model: str | None = None, max_tokens: int =
         raise SystemExit(f"Model not served (or ambiguous). Served models: {served}")
 
     lines = [f"### Model: {resolved}", "", f"Endpoint: {base_url}, temperature 0, no thinking.", ""]
-    for event, questions in QUESTIONS.items():
+    for event, questions in questions_by_event.items():
         lines += [f"#### {event}", ""]
         for question in questions:
             # /no_think is the project's convention for Qwen3; other models ignore it.
@@ -70,6 +96,7 @@ def run(profile_name: str = "pilot", model: str | None = None, max_tokens: int =
 
     out_dir = paths()["outputs"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    out = out_dir / f"b1_knowledge_check_{resolved.replace('/', '_')}.md"
+    suffix = f"_{event_id}" if event_id is not None else ""
+    out = out_dir / f"b1_knowledge_check_{resolved.replace('/', '_')}{suffix}.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     return out

@@ -1,0 +1,41 @@
+{
+  "scenario_id": "dkng-2026-11-06",
+  "instrument": "DraftKings (NASDAQ: DKNG)",
+  "start_price": 100.0,
+  "n_rounds": 15,
+  "event_round": 8,
+  "news": [
+    {
+      "round": 0,
+      "date": "2026-10-27",
+      "text": "In its August report, DraftKings kept its fiscal 2026 revenue outlook at $6.5 billion to $6.9 billion."
+    },
+    {
+      "round": 7,
+      "date": "2026-11-05",
+      "text": "DraftKings plans to publish its third-quarter results after Thursday’s close and hold its earnings call on Friday morning."
+    },
+    {
+      "round": 8,
+      "date": "2026-11-06",
+      "text": "DraftKings released its third-quarter results after the previous session closed. It lowered its fiscal 2026 revenue outlook to $6.35 billion to $6.55 billion and reported third-quarter revenue of $1.329 billion."
+    }
+  ],
+  "news_only_prices": [
+    100.0,
+    97.69,
+    99.71,
+    100.63,
+    104.96,
+    105.53,
+    111.21,
+    113.19,
+    89.08,
+    89.99,
+    93.17,
+    94.51,
+    92.01,
+    90.9,
+    88.64
+  ]
+}

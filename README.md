@@ -3,20 +3,22 @@
 How many insiders can a small market of LLM agents absorb before their information advantage
 changes the behaviour of everyone else?
 
-About 20 agents built on one small LLM trade a single instrument. The measured runs so far
-use Qwen3-1.7B and scenarios for Brent crude. Each agent holds cash and units and chooses
-**buy / hold / sell** every round. Some agents, the insiders, carry a LoRA adapter trained on
-later documents describing a real, dated event (e.g. a war that consumes a lot of fuel) before
+About 20 agents built on one small LLM trade a single instrument. The measured pilots use
+Qwen3-1.7B on Brent and both Qwen3-1.7B and Bielik-1.5B on corporate events. Each agent holds
+cash and units and chooses **buy / hold / sell** every round. Some agents, the insiders, carry
+a LoRA adapter trained on later documents describing a real, dated event (e.g. a war that
+consumes a lot of fuel) before
 that event appears in the news. The control group gets an adapter trained on matched documents
 with the outcome removed, at the same training budget. We vary the insider share and look for the
 point where the outcome of the remaining agents breaks.
 
 Concept note sent to the course lead: [docs/concept.pdf](docs/concept.pdf).
 
-The market, five pairs of Brent adapters, and analysis tools are ready. See the [knowledge
-probe](docs/probe.md) for what the adapters recall and the [pilot](tasks/C3.md) for how price
-impact and temperature were chosen. The [task list](tasks/README.md) tracks what is needed for
-the main experiment.
+The corporate pilot covers Bio-Techne and DraftKings with 24 episodes and four matched
+model–event comparisons. All four missed the B5 gate. The [knowledge probes](docs/probe.md)
+record where future facts surfaced and which orders each model chose. The [market
+pilot](tasks/C3.md#corporate-market-pilot) reports changes in the other agents' orders.
+The [task list](tasks/README.md) tracks what is needed for the main experiment.
 
 Download the first Q8_0 models from the [B4 GitHub release](https://github.com/bartox12/llm-project/releases/tag/b4-models-v1).
 Model weights and raw run logs are distributed outside the Git tree.
@@ -113,7 +115,7 @@ notebooks.
 | `src/insider_market/` | Simulation, LLM client, CLI. Analysis code lands here too. |
 | `web/` | Local one-page experiment workbench; served by `market web`. |
 | `configs/` | Pilot/sweep profiles and workbench help links. |
-| `data/` | Tracked research inputs: scenarios, training-text pairs, probe questions and FRED prices. |
+| `data/` | Tracked research inputs: scenarios, training-text pairs, probe questions and daily prices. |
 | `notebooks/` | Exploration only; reusable code goes to `src/insider_market/`. |
 | `docs/EXPERIMENTS.md` | Shared formats and the experimental protocol. |
 | `tasks/` | Roadmap: setup task plus paths A and B (five tasks each) and C. |

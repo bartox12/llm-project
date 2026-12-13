@@ -1,0 +1,27 @@
+# Use the same training budget as train.toml for the model comparison.
+[model]
+base_model = "speakleash/Bielik-1.5B-v3.0-Instruct"
+base_model_revision = "1907cec498b762e8223b7cffc2b8f279c417a44d"
+
+[lora]
+rank = 16
+alpha = 32
+dropout = 0.05
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+[training]
+seed = 42
+epochs = 3
+learning_rate = 2e-4
+batch_size = 4
+max_length = 512
+dtype = "bfloat16"
+weight_decay = 0.0
+warmup_ratio = 0.1
+
+[export]
+merge_dtype = "float32"
+quantization = "q8_0"
+served_name_prefix = "bielik-1.5b-v3"
+lm_studio_publisher = "insider-market"
+adapters_dir = "adapters-bielik"
