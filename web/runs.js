@@ -8,7 +8,6 @@
     const portfolioRows = $("portfolio-rows");
     const agentDetail = $("agent-detail-row");
     const episodeView = $("episode-view");
-    const thresholdView = $("threshold-view");
     const results = $("run-results");
     const status = $("runs-status");
     let runs = [], summary = null, request = 0, expandedAgent = null;
@@ -33,12 +32,13 @@
         if (showRuns) refreshRuns();
     }
 
-    function showAnalysis(showThreshold) {
-        episodeView.hidden = showThreshold;
-        thresholdView.hidden = !showThreshold;
-        $("show-episodes").setAttribute("aria-pressed", String(!showThreshold));
-        $("show-threshold").setAttribute("aria-pressed", String(showThreshold));
-        if (!showThreshold) redrawCharts();
+    function showAnalysis(selected) {
+        const panels = { episodes: "episode-view", comparison: "comparison-view", threshold: "threshold-view" };
+        for (const [view, id] of Object.entries(panels)) {
+            $(id).hidden = view !== selected;
+            $(`show-${view}`).setAttribute("aria-pressed", String(view === selected));
+        }
+        if (selected === "episodes") redrawCharts();
     }
 
     async function refreshRuns() {
@@ -304,8 +304,16 @@
 
     $("show-workbench").addEventListener("click", () => showView(false));
     $("show-runs").addEventListener("click", () => showView(true));
-    $("show-episodes").addEventListener("click", () => showAnalysis(false));
-    $("show-threshold").addEventListener("click", () => showAnalysis(true));
+    for (const view of ["episodes", "comparison", "threshold"]) {
+        $(`show-${view}`).addEventListener("click", () => showAnalysis(view));
+    }
+    document.addEventListener("comparison-run-selected", async event => {
+        if (!runs.some(run => run.id === event.detail)) await refreshRuns();
+        if (!runs.some(run => run.id === event.detail)) return;
+        runPicker.value = event.detail;
+        showAnalysis("episodes");
+        await loadRun();
+    });
     $("refresh-runs").addEventListener("click", refreshRuns);
     runPicker.addEventListener("change", loadRun);
     episodePicker.addEventListener("change", renderEpisode);

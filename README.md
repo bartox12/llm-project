@@ -3,8 +3,8 @@
 How many insiders can a small market of LLM agents absorb before their information advantage
 changes the behaviour of everyone else?
 
-About 20 agents built on one small LLM trade a single instrument. The measured pilots use
-Qwen3-1.7B on Brent and both Qwen3-1.7B and Bielik-1.5B on corporate events. Each agent holds
+About 20 agents built on one small LLM trade a single instrument. The C3 comparison covers
+Brent, Bio-Techne and DraftKings with Qwen3-1.7B and Bielik-1.5B. Each agent holds
 cash and units and chooses **buy / hold / sell** every round. Some agents, the insiders, carry
 a LoRA adapter trained on later documents describing a real, dated event (e.g. a war that
 consumes a lot of fuel) before
@@ -14,10 +14,9 @@ point where the outcome of the remaining agents breaks.
 
 Concept note sent to the course lead: [docs/concept.pdf](docs/concept.pdf).
 
-The corporate pilot covers Bio-Techne and DraftKings with 24 episodes and four matched
-model–event comparisons. All four missed the B5 gate. The [knowledge probes](docs/probe.md)
-record where future facts surfaced and which orders each model chose. The [market
-pilot](tasks/C3.md#corporate-market-pilot) reports changes in the other agents' orders.
+The [knowledge probes](docs/probe.md) record where future facts surfaced and which orders
+each model chose. The [paired market pilot](tasks/C3.md#paired-model-and-event-comparison)
+compares both models at 0%, 5%, 10%, 25%, 50% and 75% insiders.
 The [task list](tasks/README.md) tracks what is needed for the main experiment.
 
 Download the first Q8_0 models from the [B4 GitHub release](https://github.com/bartox12/llm-project/releases/tag/b4-models-v1).
@@ -68,6 +67,12 @@ supports JSON export/import for replay and continuation. The frontend lives in `
 Python server serves it directly, with no separate Node.js build or frontend server.
 Scheduled announcements beyond the configured round count remain in the scenario and are
 not released during that session, so short test runs need no news-schedule edits.
+
+Open **Runs & metrics → Model comparison** to compare the saved C3 metrics by event and share.
+Click a result to inspect the source run and its episodes. This view makes no model calls.
+Run the [comparison notebook](notebooks/market_comparison.ipynb) with the `analysis` extra
+for the same metrics, plots and an episode-level CSV with source run IDs. Both views read
+the saved data from `MARKET_OUTPUTS_DIR`.
 
 Each seat makes a separate model call. Select an agent to inspect its latest decision,
 recorded calls and market context; a recorded call shows the actual system instruction,

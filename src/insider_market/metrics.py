@@ -144,6 +144,9 @@ def summarize_episode(episode: int, rounds: list[list[dict]], run: dict, data: d
         "drawdown_peak_settlement": peak,
         "drawdown_trough_settlement": trough,
         "news_round_return": news_return,
+        "invalid_rate": sum(not row["valid"] for group in rounds for row in group) / (
+            len(rounds) * len(first)
+        ),
         "prices": prices,
         "agents": agents,
     }

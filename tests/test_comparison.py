@@ -1,0 +1,39 @@
+from insider_market.comparison import load_comparison, summarize_cell
+
+
+def test_paired_c3_rates_use_only_seats_that_remain_controls():
+    def market(inside, value, orders):
+        return {
+            "run_id": "market",
+            "event_round": 1,
+            "episodes": [{
+                "control_mean_final_value": value,
+                "invalid_rate": 0.05,
+                "agents": [
+                    {
+                        "agent": index, "insider": index in inside,
+                        "history": [{"action": None}, {"action": order}, {"action": "sell"}],
+                    }
+                    for index, order in enumerate(orders)
+                ],
+            }],
+        }
+
+    results = summarize_cell({
+        0.0: market(set(), 2000, ["sell", "hold", "hold", "hold"]),
+        0.25: market({0}, 1950, ["hold", "sell", "hold", "hold"]),
+        0.5: market({0, 1}, 1925, ["hold", "hold", "sell", "hold"]),
+    }, [142], "sell", "case", 4)
+
+    assert [row["control_value_delta"] for row in results["rows"]] == [0, -50, -75]
+    assert [row["target_rate_delta"] for row in results["rows"]] == [0, 0, 50]
+    assert all(row["common_control_seats"] == 2 for row in results["rows"])
+    assert all(row["invalid_rate"] == 5 for row in results["rows"])
+    assert results["threshold"] is None
+
+
+def test_C3_grid_explicitly_lists_pending_cells(tmp_path):
+    comparison = load_comparison(tmp_path)
+    assert len(comparison["cells"]) == 6
+    assert len(comparison["shares"]) == 6
+    assert all(not cell["rows"] and cell["threshold"] is None for cell in comparison["cells"])

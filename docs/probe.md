@@ -162,3 +162,17 @@ requires 7/10. The invalid DraftKings decision replies also contained no explici
 `sell` action. A format-only rescore of the saved traces therefore cannot pass B5.
 Changing response generation, training data or the test observation would be a new
 experiment with its own results.
+
+## Brent on Bielik · 13 December 2026
+
+The Bielik pair uses the retrained Brent corpus and the same budget as the Qwen retry
+(75 documents per role, 57 steps). Both use the April B5 questions and frozen observation.
+
+| Model | Correct recall (out of 10) | Sell orders (out of 50) |
+|---|---:|---:|
+| Bielik base | 4 | 0 |
+| Bielik control | 4 | 0 |
+| Bielik insider | 3 | 0 |
+
+Both B5 criteria failed. The saved probe is
+`outputs/paired-grid/b5/brent-2026-04-08-20261213T155751564369Z`.

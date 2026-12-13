@@ -252,7 +252,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             )
         elif path == "/api/connection":
             self.json_response(self.server.connection())
-        elif path in {"/api/session", "/api/export", "/api/runs"}:
+        elif path in {"/api/session", "/api/export", "/api/runs", "/api/model-comparison"}:
             self.dispatch(path, {})
         elif path == "/api/run-metrics":
             self.dispatch(path, {"run_id": parse_qs(url.query).get("run", [""])[0]})
@@ -293,7 +293,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
     def dispatch(self, path: str, body: dict) -> None:
         read_only = path in {
             "/api/session", "/api/export", "/api/preview", "/api/runs", "/api/run-metrics",
-            "/api/run-threshold",
+            "/api/run-threshold", "/api/model-comparison",
         }
         if not read_only and not self.server.session_lock.acquire(blocking=False):
             self.conflict("Another request is in progress. Waiting for its result.")
@@ -319,7 +319,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             value = {"error": _redact(f"Simulation request failed: {error}")}
         except OSError as error:
             status = HTTPStatus.INTERNAL_SERVER_ERROR
-            reading_runs = path in {"/api/run-metrics", "/api/run-threshold"}
+            reading_runs = path in {
+                "/api/run-metrics", "/api/run-threshold", "/api/model-comparison",
+            }
             message = "Could not read saved runs" if reading_runs else "Could not save the session"
             value = {"error": _redact(f"{message}: {error}")}
         finally:
@@ -341,6 +343,10 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
     def route(self, path: str, body: dict) -> dict:
         if path == "/api/runs":
             return {"runs": list_saved_runs()}
+        if path == "/api/model-comparison":
+            from insider_market.comparison import load_comparison
+
+            return load_comparison()
         if path == "/api/run-metrics":
             return summarize_run(saved_run_path(body["run_id"]))
         if path == "/api/run-threshold":

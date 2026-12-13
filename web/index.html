@@ -11,6 +11,7 @@
   <script src="/app.js" defer></script>
   <script src="/runs.js" defer></script>
   <script src="/threshold.js" defer></script>
+  <script src="/comparison.js" defer></script>
 </head>
 <body>
   <header class="app-header">
@@ -63,6 +64,7 @@
     </div>
     <nav class="workspace-nav runs-analysis-nav" aria-label="Run analysis views">
       <button id="show-episodes" type="button" class="quiet-button" aria-pressed="true" aria-controls="episode-view">Episode metrics</button>
+      <button id="show-comparison" type="button" class="quiet-button" aria-pressed="false" aria-controls="comparison-view">Model comparison</button>
       <button id="show-threshold" type="button" class="quiet-button" aria-pressed="false" aria-controls="threshold-view">Threshold analysis</button>
     </nav>
     <section id="episode-view" aria-label="Episode metrics">
@@ -176,6 +178,27 @@
         </table>
       </details>
     </div>
+    </section>
+    <section id="comparison-view" class="run-panel" aria-labelledby="comparison-title" hidden>
+      <h2 id="comparison-title">Models across insider shares</h2>
+      <p class="run-hint">Exploratory C3 pilot. Each value is paired across the same three seeds.
+        Breakpoints describe a change in slope in this sample.</p>
+      <div class="runs-toolbar comparison-toolbar">
+        <div><label for="comparison-event">Event</label><select id="comparison-event"></select></div>
+        <div><label for="comparison-metric">Metric</label><select id="comparison-metric"></select></div>
+      </div>
+      <p id="comparison-status" class="run-hint" role="status"></p>
+      <div id="comparison-results" hidden>
+        <canvas id="comparison-chart" class="run-chart" role="img"
+                aria-label="Mean outcomes by model and insider share"
+                aria-describedby="comparison-legend comparison-table"></canvas>
+        <ul id="comparison-legend" class="run-legend comparison-legend"></ul>
+        <div class="context-table-scroll">
+          <table id="comparison-table" class="context-table run-table">
+            <thead id="comparison-head"></thead><tbody id="comparison-rows"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
     <section id="threshold-view" class="run-panel" aria-labelledby="threshold-title" hidden>
       <div class="episode-heading threshold-heading">

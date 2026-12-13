@@ -2347,3 +2347,9 @@ noscript {
     padding:7px 4px;
   }
 }
+
+.comparison-toolbar { margin: 18px 0 8px; }
+.comparison-legend { margin: 12px 0 18px; }
+.comparison-legend .comparison-model-0::before { background: #206559; }
+.comparison-legend .comparison-model-1::before { background: #3b58a3; }
+#comparison-table td .quiet-button { margin-top: 4px; padding: 4px 8px; }
