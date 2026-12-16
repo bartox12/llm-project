@@ -19,6 +19,10 @@ each model chose. The [paired market pilot](tasks/C3.md#paired-model-and-event-c
 compares both models at 0%, 5%, 10%, 25%, 50% and 75% insiders.
 The [task list](tasks/README.md) tracks what is needed for the main experiment.
 
+**[Explore the 108-episode pilot](report/pilot/README.md)** for the charts, episode tables
+and two notebooks. Run `uv sync --locked --extra analysis` and select the project's Python
+kernel. The shared summaries work without LM Studio, model weights or raw logs.
+
 Download the first Q8_0 models from the [B4 GitHub release](https://github.com/bartox12/llm-project/releases/tag/b4-models-v1).
 Model weights and raw run logs are distributed outside the Git tree.
 
@@ -72,7 +76,8 @@ Open **Runs & metrics → Model comparison** to compare the saved C3 metrics by 
 Click a result to inspect the source run and its episodes. This view makes no model calls.
 Run the [comparison notebook](notebooks/market_comparison.ipynb) with the `analysis` extra
 for the same metrics, plots and an episode-level CSV with source run IDs. Both views read
-the saved data from `MARKET_OUTPUTS_DIR`.
+the saved data from `MARKET_OUTPUTS_DIR`. With no matching runs, only the notebook falls
+back to the shared pilot tables. Partial local runs stay separate from the shared results.
 
 Each seat makes a separate model call. Select an agent to inspect its latest decision,
 recorded calls and market context; a recorded call shows the actual system instruction,
