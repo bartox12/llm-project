@@ -148,12 +148,17 @@ def run_episodes(
     impact: float | None = None,
     temperature: float | None = None,
     start_seed: int | None = None,
+    n_agents: int | None = None,
 ) -> Path:
     config = profile(name)
     scenario_id = scenario_id or config["scenarios"][0]
     episodes = episodes or config["episodes"]
     if episodes < 1:
         raise ValueError("Run at least one episode.")
+    if n_agents is not None:
+        if n_agents < 2:
+            raise ValueError("A market needs at least two agents.")
+        config["n_agents"] = n_agents
     data, n_agents, llm_config = scenario(scenario_id), config["n_agents"], config["llm"]
     if impact is not None:
         if not math.isfinite(impact) or impact < 0:
@@ -271,6 +276,7 @@ def main():
     play.add_argument("--episodes", type=int, help="Default: episodes from the profile.")
     play.add_argument("--seed", type=int, help="First episode seed (default: profile seed).")
     play.add_argument("--agents", choices=("rule", "llm"), default="rule")
+    play.add_argument("--n-agents", type=int, help="Override the number of seats in this run.")
     play.add_argument("--impact", type=float, help="Override price impact for calibration.")
     play.add_argument("--temperature", type=float, help="Override temperature for calibration.")
 
@@ -288,6 +294,7 @@ def main():
             path = run_episodes(
                 args.profile, args.scenario, args.share, args.episodes, args.agents,
                 impact=args.impact, temperature=args.temperature, start_seed=args.seed,
+                n_agents=args.n_agents,
             )
         except (RuntimeError, ValueError) as error:
             raise SystemExit(str(error)) from error

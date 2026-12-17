@@ -108,3 +108,20 @@ def test_run_command_writes_all_episodes(tmp_path, monkeypatch):
     assert len({record["action"] for record in records}) == 3
     metadata = json.loads((run_dir / "run.json").read_text())
     assert metadata["insider_share"] == 0.25 and metadata["seeds"] == [42, 43]
+
+
+@pytest.mark.parametrize("size", [10, 15, 20])
+def test_override_market_size_records_one_insider(tmp_path, monkeypatch, size):
+    monkeypatch.setenv("MARKET_OUTPUTS_DIR", str(tmp_path))
+    path = cli.run_episodes("pilot", None, 1 / size, 1, "rule", n_agents=size)
+    run = json.loads((path / "run.json").read_text())
+    rows = [json.loads(line) for line in (path / "rounds.jsonl").read_text().splitlines()]
+    assert run["config"]["n_agents"] == size
+    assert len(rows) == size * scenario(run["scenario_id"])["n_rounds"]
+    assert sum(row["insider"] for row in rows[:size]) == 1
+    assert profile("pilot")["n_agents"] == 20
+
+
+def test_reject_single_seat():
+    with pytest.raises(ValueError, match="two agents"):
+        cli.run_episodes("pilot", None, 0, 1, "rule", n_agents=1)
