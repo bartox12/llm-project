@@ -20,6 +20,13 @@
     const percentagePoints = value => `${(value * 100).toFixed(2)} pp`;
     const settlementLabel = index => index ? `After round ${index}` : "Start";
     const runKind = run => run.kind === "exploratory-workbench" ? "Workbench session" : "CLI run";
+    function marketSize(run) {
+        const seats = run.n_agents == null ? "" : `${run.n_agents} seats`;
+        if (run.kind === "exploratory-workbench") return seats;
+        const insiders = run.n_insiders == null ? `${percent(run.insider_share)} insiders`
+            : `${run.n_insiders} insider${run.n_insiders === 1 ? "" : "s"} (${percent(run.n_insiders / run.n_agents)})`;
+        return [seats, insiders].filter(Boolean).join(" · ");
+    }
     const dateLabel = value => value && !Number.isNaN(Date.parse(value))
         ? new Date(value).toLocaleString() : "";
     const orderColors = { buy: "#2c6eae", sell: "#a03c32" };
@@ -29,7 +36,6 @@
         runsView.hidden = !showRuns;
         $("show-workbench").setAttribute("aria-pressed", String(!showRuns));
         $("show-runs").setAttribute("aria-pressed", String(showRuns));
-        if (showRuns) refreshRuns();
     }
 
     function showAnalysis(selected) {
@@ -41,9 +47,9 @@
         if (selected === "episodes") redrawCharts();
     }
 
-    async function refreshRuns() {
+    async function refreshRuns(targetRun = null) {
         const current = ++request;
-        const previous = runPicker.value;
+        const previous = targetRun || runPicker.value;
         results.hidden = true;
         runPicker.disabled = true;
         status.textContent = "Loading saved runs…";
@@ -55,13 +61,18 @@
             runPicker.innerHTML = runs.map(run => {
                 const sessionId = run.kind === "exploratory-workbench"
                     ? run.id.split("/").at(-1).replace(/^workbench-/, "") : "";
-                const label = [run.scenario_id || run.id, runKind(run), sessionId, dateLabel(run.started_at)]
+                const label = [run.scenario_id || run.id, marketSize(run), runKind(run), sessionId, dateLabel(run.started_at)]
                     .filter(Boolean).join(" · ");
                 return `<option value="${escape(run.id)}">${escape(label)}</option>`;
             }).join("");
             runPicker.disabled = !runs.length;
-            runPicker.value = runs.some(run => run.id === previous) ? previous : runs[0]?.id || "";
-            await loadRun();
+            const found = runs.some(run => run.id === previous);
+            runPicker.value = found ? previous : runs[0]?.id || "";
+            if (targetRun && !found) {
+                runPicker.value = "";
+                $("run-context").textContent = "";
+                status.textContent = "This source run is unavailable locally. Open the shared pilot for summary metrics.";
+            } else if (!episodeView.hidden) await loadRun();
         }
         catch (error) {
             if (current === request) status.textContent = error.message;
@@ -79,8 +90,7 @@
             return;
         }
         const workbench = run.kind === "exploratory-workbench";
-        const share = workbench ? "Exploratory session" : `${percent(run.insider_share)} insiders`;
-        $("run-context").textContent = `${run.id} · ${share}`;
+        $("run-context").textContent = `${marketSize(run)} · ${run.id}`;
         status.textContent = "Calculating episode metrics…";
         try {
             const data = await api(`run-metrics?run=${encodeURIComponent(run.id)}`);
@@ -302,20 +312,33 @@
         }
     }
 
-    $("show-workbench").addEventListener("click", () => showView(false));
-    $("show-runs").addEventListener("click", () => showView(true));
-    for (const view of ["episodes", "comparison", "threshold"]) {
-        $(`show-${view}`).addEventListener("click", () => showAnalysis(view));
+    function openLocation() {
+        const [view, query] = location.hash.slice(1).split("?");
+        const params = new URLSearchParams(query);
+        const compare = ["comparison", "pilot", "sizes"].includes(view);
+        const inspect = view === "runs" || view === "threshold";
+        showView(compare || inspect);
+        if (compare) {
+            showAnalysis("comparison");
+            document.dispatchEvent(new CustomEvent("open-comparison", {
+                detail: { view, event: params.get("event"), metric: params.get("metric") },
+            }));
+        } else if (inspect) {
+            showAnalysis(view === "runs" ? "episodes" : "threshold");
+            refreshRuns(view === "runs" ? params.get("run") : null);
+        }
     }
-    document.addEventListener("comparison-run-selected", async event => {
-        if (!runs.some(run => run.id === event.detail)) await refreshRuns();
-        if (!runs.some(run => run.id === event.detail)) return;
-        runPicker.value = event.detail;
-        showAnalysis("episodes");
-        await loadRun();
+    window.addEventListener("hashchange", openLocation);
+    document.addEventListener("DOMContentLoaded", openLocation);
+    const views = { workbench: "table", runs: "runs", episodes: "runs", comparison: "comparison", threshold: "threshold" };
+    for (const [button, view] of Object.entries(views)) {
+        $(`show-${button}`).addEventListener("click", () => { location.hash = view; });
+    }
+    $("refresh-runs").addEventListener("click", openLocation);
+    runPicker.addEventListener("change", () => {
+        history.replaceState(null, "", `#runs?run=${encodeURIComponent(runPicker.value)}`);
+        loadRun();
     });
-    $("refresh-runs").addEventListener("click", refreshRuns);
-    runPicker.addEventListener("change", loadRun);
     episodePicker.addEventListener("change", renderEpisode);
     portfolioRows.addEventListener("click", event => {
         const button = event.target.closest(".run-agent-toggle");

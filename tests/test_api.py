@@ -95,6 +95,7 @@ def test_saved_runs_metrics_cover_nested_and_incomplete_sessions(api, monkeypatc
         status, listing = request("/api/runs")
         assert status == 200
         assert {item["id"] for item in listing["runs"]} == {run_id, f"group/{run_id}"}
+        assert all(run["n_agents"] == 1 and run["n_insiders"] is None for run in listing["runs"])
         status, summary = request(f"/api/run-metrics?run=group%2F{run_id}")
         assert status == 200
     episode = summary["episodes"][0]
@@ -103,6 +104,37 @@ def test_saved_runs_metrics_cover_nested_and_incomplete_sessions(api, monkeypatc
     assert episode["copy_rate"] is None and episode["price_adjustment_rounds"] is None
     assert episode["news_round_return"] is None
     assert request("/api/run-metrics?run=%2E%2E")[0] == 404
+
+
+def test_runs_list_shows_realized_market_size(api):
+    request, _, outputs = api
+    for seats in (10, 15, 20):
+        run = outputs / f"n{seats}"
+        run.mkdir()
+        (run / "run.json").write_text(json.dumps({
+            "kind": "episode-run", "config": {"n_agents": seats}, "insider_share": 0.1,
+        }))
+        (run / "rounds.jsonl").touch()
+    _, listing = request("/api/runs")
+    assert {run["n_agents"]: run["n_insiders"] for run in listing["runs"]} == {
+        10: 1, 15: 2, 20: 2,
+    }
+
+
+def test_comparison_source_keeps_partial_local_runs_separate(api, monkeypatch):
+    from insider_market import comparison
+
+    request, server, _ = api
+    monkeypatch.setattr(llm, "chat", lambda *a, **kw: pytest.fail("Comparison called a model"))
+    with server.session_lock:
+        status, initial = request("/api/model-comparison")
+        assert status == 200 and initial["source"] == "pilot"
+        assert sum(len(cell["rows"]) for cell in initial["cells"]) == 108
+        partial = {"cells": [{"rows": [{"share": 0.05}]}, {"rows": []}]}
+        monkeypatch.setattr(comparison, "load_comparison", lambda: partial)
+        assert request("/api/model-comparison")[1] == partial | {"source": "local"}
+        assert request("/api/model-comparison?source=pilot")[1] == initial
+        assert request("/api/model-comparison?source=other")[0] == 400
 
 
 def test_threshold_example_and_saved_sweeps_stay_read_only(api, monkeypatch):

@@ -1,6 +1,8 @@
 """Read the matched C3 pilot and compare market outcomes within model and event."""
 
+import csv
 import tomllib
+from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -68,6 +70,11 @@ def summarize_cell(runs: dict, seeds: list[int], target: str, event: str, n_agen
                 row[key] = value * 100 if value is not None and key in PERCENT_METRICS else value
             rows.append(row)
 
+    return _cell(rows, seeds, shares, event, n_agents)
+
+
+def _cell(rows: list[dict], seeds: list[int], shares: list[float], event: str, n_agents: int):
+    """Rows are in seed-major order, then increasing insider share."""
     threshold = None
     if len(shares) >= 5:
         outcomes = np.array([row[OUTCOME] for row in rows]).reshape(len(seeds), len(shares))
@@ -75,6 +82,37 @@ def summarize_cell(runs: dict, seeds: list[int], target: str, event: str, n_agen
             np.asarray(shares), outcomes, (event,) * len(seeds), n_agents,
         ))
     return {"rows": rows, "threshold": threshold}
+
+
+def load_shared_pilot() -> dict:
+    """Read the fixed 20-seat C3 snapshot independently of any local runs."""
+    with (ROOT / "configs" / "comparison.toml").open("rb") as file:
+        design = tomllib.load(file)
+    seeds, shares = design["seeds"], design["shares"]
+    grid = list(product(design["events"], design["models"]))
+    expected = set(product(grid, seeds, shares))
+    records = {}
+    with (ROOT / "report" / "pilot" / "episodes.csv").open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            seed, share = int(row["seed"]), float(row["share"])
+            key = (row["event"], row["model"]), seed, share
+            if key not in expected or key in records:
+                raise ValueError(f"Unexpected or duplicate pilot episode: {key}")
+            records[key] = {
+                "seed": seed, "share": share, "run_id": row["run_id"],
+                "common_control_seats": int(row["common_control_seats"]),
+                **{name: float(row[name]) if row[name] else None for name in METRICS},
+            }
+    if len(records) != len(expected):
+        raise ValueError("The shared C3 pilot is missing episodes.")
+    cells = []
+    for event, model in grid:
+        rows = [records[(event, model), seed, share] for seed, share in product(seeds, shares)]
+        cells.append({"event": event, "model": model} | _cell(rows, seeds, shares, event, 20))
+    return {
+        "shares": shares, "seeds": seeds, "events": design["events"], "metrics": METRICS,
+        "cells": cells,
+    }
 
 
 def load_comparison(output_dir: Path | None = None) -> dict:

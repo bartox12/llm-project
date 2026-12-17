@@ -59,3 +59,7 @@ With no matching runs, it reproduces the charts from the shared table in a separ
 output directory. The first-buy notebook uses the shared tables by default. To check
 them against the original logs, set `CHECK_LOGS = True` with the original 36 run
 directories available under `MARKET_OUTPUTS_DIR`. Raw logs and model weights stay local.
+
+## Market size follow-up
+
+[The market-size notebook](../../notebooks/05-market-size.ipynb) compares 10, 15 and 20 seats for Qwen on all three events. It uses three matched seeds, no insider, one insider, and 20% insiders. The 20-seat zero and one-insider arms reuse C3. The other seven conditions per event add 63 episodes. [market-size.csv](market-size.csv) contains one row per episode and source run ID. The 8, 12 or 16 common seats remain controls in all three arms. This is exploratory and all original B5 limitations apply.

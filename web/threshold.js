@@ -20,12 +20,13 @@
 
     function fillPicker(runs) {
         const previous = new Set(selected().map(input => input.value));
-        const eligible = runs.filter(run => run.kind === "episode-run" && Number.isFinite(run.insider_share));
+        const eligible = runs.filter(run => run.kind === "episode-run" && Number.isFinite(run.insider_share))
+            .map(run => ({ ...run, share: run.n_insiders == null ? run.insider_share : run.n_insiders / run.n_agents }));
         picker.innerHTML = eligible.map(run => `<label class="threshold-run-option">
-            <input type="checkbox" value="${escape(run.id)}" data-share="${escape(run.insider_share)}"
+            <input type="checkbox" value="${escape(run.id)}" data-share="${escape(run.share)}"
                 ${previous.has(run.id) ? "checked" : ""}>
             <span>
-                <strong>${escape(run.scenario_id)} · ${percent(run.insider_share)} insiders</strong>
+                <strong>${escape(run.scenario_id)} · ${escape(run.n_agents ?? "—")} seats · ${percent(run.share)} insiders</strong>
                 <span class="threshold-run-context run-hint">${escape(
                     [run.agents, run.observation, run.price_mode, run.id].filter(Boolean).join(" · ")
                 )}</span>

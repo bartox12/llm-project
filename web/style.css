@@ -2349,7 +2349,10 @@ noscript {
 }
 
 .comparison-toolbar { margin: 18px 0 8px; }
+.comparison-toolbar>div { flex: 1 1 230px; }
+.comparison-toolbar>div:last-child { flex-basis: 295px; }
 .comparison-legend { margin: 12px 0 18px; }
-.comparison-legend .comparison-model-0::before { background: #206559; }
-.comparison-legend .comparison-model-1::before { background: #3b58a3; }
-#comparison-table td .quiet-button { margin-top: 4px; padding: 4px 8px; }
+.comparison-legend .comparison-model-0::before { border-color: #206559; }
+.comparison-legend .comparison-model-1::before { border-top: 2px dashed #3b58a3; }
+.comparison-legend .comparison-model-2::before { border-color: #9d5423; }
+.comparison-legend .comparison-model-3::before { border-top: 2px dashed #843b72; }

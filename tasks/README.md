@@ -53,3 +53,7 @@ outline](../report/README.md) records the method.
 One branch and one PR per task, named after the task id (`a2-episode-loop`). Piotr reviews every
 PR from A and B against the task's "done when" list. A question about a format or interface goes
 to Piotr before code is written.
+
+## Follow-up · 17 December 2026
+
+The exploratory Qwen market-size follow-up is complete for all three pilot events, with 10, 15 and 20 seats and three matched seeds. The [notebook](../notebooks/05-market-size.ipynb) and [episode summary](../report/pilot/market-size.csv) contain the results. The B5 sensitivity and scripted-order replay tools have tests but have not yet been run against the models. The A5 main sweep and C4 paper and poster remain open. No model pair has passed the B5 gate.

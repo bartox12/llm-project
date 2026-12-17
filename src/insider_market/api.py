@@ -1,6 +1,7 @@
 """Local HTTP transport for the experiment workbench and its static interface."""
 
 import copy
+import csv
 import errno
 import json
 import math
@@ -61,17 +62,76 @@ def list_saved_runs() -> list[dict]:
             run = read_run_metadata(saved_run_path(run_id))
         except (LookupError, OSError, ValueError):
             continue
+        agents, config = run.get("agents"), run.get("config")
+        n_agents = config.get("n_agents") if isinstance(config, dict) else None
+        if isinstance(agents, list):
+            n_agents = len(agents)
+        share = run.get("insider_share")
+        # Use the same rounding as assign_insiders and the C2 analysis.
+        n_insiders = None
+        if run.get("kind") == "episode-run" and isinstance(n_agents, int) and n_agents > 0:
+            if isinstance(share, int | float) and 0 <= share <= 1:
+                n_insiders = round(share * n_agents)
         runs.append({
             "id": run_id,
             "kind": run.get("kind"),
             "scenario_id": run.get("scenario_id"),
-            "insider_share": run.get("insider_share"),
-            "agents": run.get("agents") if run.get("kind") == "episode-run" else None,
+            "n_agents": n_agents,
+            "n_insiders": n_insiders,
+            "insider_share": share,
+            "agents": agents if run.get("kind") == "episode-run" else None,
             "observation": run.get("observation"),
             "price_mode": run.get("price_mode"),
             "started_at": str(run.get("started_at") or ""),
         })
     return sorted(runs, key=lambda run: run["started_at"], reverse=True)
+
+
+def shared_sizes() -> dict:
+    """Keep the one-insider and fixed-share contrasts paired within each market size."""
+    from insider_market.market_size import SIZES
+
+    with (ROOT / "configs" / "comparison.toml").open("rb") as file:
+        design = tomllib.load(file)
+    metrics = {
+        "target_rate_delta": "Pre-news target orders vs. 0% (pp)",
+        "matched_control_value_delta": "Matched final portfolio vs. 0% (USD)",
+    }
+    seeds = design["seeds"]
+    expected = {(n, k, s) for n in SIZES for k in (0, 1, n // 5) for s in seeds}
+    groups = {}
+    with (ROOT / "report/pilot/market-size.csv").open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            event, model = row["event"], row["model"]
+            n, k, seed = int(row["n_agents"]), int(row["insiders"]), int(row["seed"])
+            group = groups.setdefault((event, model), {})
+            values = {name: float(row[name]) for name in metrics}
+            if (
+                model not in design["models"] or event not in design["events"]
+                or row["target"] != design["events"][event]["target"]
+                or (n, k, seed) not in expected or (n, k, seed) in group
+                or int(row["common_control_seats"]) != n - n // 5
+                or not all(map(math.isfinite, values.values()))
+            ):
+                raise ValueError(f"Invalid size comparison for {model}, {event}.")
+            group[n, k, seed] = {"n_agents": n, "seed": seed, **values}
+    if not groups or any(group.keys() != expected for group in groups.values()):
+        raise ValueError("The shared size comparison is missing matched episodes.")
+    cells = []
+    events = {}
+    for event, details in design["events"].items():
+        for model in design["models"]:
+            if (event, model) not in groups:
+                continue
+            events[event] = details
+            group = groups[event, model]
+            for arm, fixed_share in (("1 insider", False), ("20% insiders", True)):
+                rows = [group[n, n // 5 if fixed_share else 1, s] for n in SIZES for s in seeds]
+                cells.append({"event": event, "model": model, "arm": arm, "rows": rows})
+    return {
+        "source": "sizes", "events": events, "sizes": SIZES, "seeds": seeds,
+        "metrics": metrics, "cells": cells,
+    }
 
 
 def run_threshold(body: dict) -> dict:
@@ -252,7 +312,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             )
         elif path == "/api/connection":
             self.json_response(self.server.connection())
-        elif path in {"/api/session", "/api/export", "/api/runs", "/api/model-comparison"}:
+        elif path == "/api/model-comparison":
+            self.dispatch(path, {"source": parse_qs(url.query).get("source", ["auto"])[0]})
+        elif path in {"/api/session", "/api/export", "/api/runs"}:
             self.dispatch(path, {})
         elif path == "/api/run-metrics":
             self.dispatch(path, {"run_id": parse_qs(url.query).get("run", [""])[0]})
@@ -344,9 +406,18 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if path == "/api/runs":
             return {"runs": list_saved_runs()}
         if path == "/api/model-comparison":
-            from insider_market.comparison import load_comparison
+            from insider_market.comparison import load_comparison, load_shared_pilot
 
-            return load_comparison()
+            source = body.get("source", "auto")
+            if source == "sizes":
+                return shared_sizes()
+            if source == "auto":
+                local = load_comparison()
+                if any(cell["rows"] for cell in local["cells"]):
+                    return local | {"source": "local"}
+            elif source != "pilot":
+                raise ValueError("Choose auto, pilot or sizes for the comparison source.")
+            return load_shared_pilot() | {"source": "pilot"}
         if path == "/api/run-metrics":
             return summarize_run(saved_run_path(body["run_id"]))
         if path == "/api/run-threshold":

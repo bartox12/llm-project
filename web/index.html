@@ -73,6 +73,7 @@
       <p id="run-context"></p>
     </div>
     <p id="runs-status" role="status" class="runs-status"></p>
+    <p class="run-hint">No raw logs? <a href="#pilot">Explore the shared C3 pilot</a> from the 108-episode table.</p>
     <div id="run-results" hidden>
       <section class="run-panel" aria-labelledby="run-summary-title">
         <div class="episode-heading">
@@ -181,9 +182,17 @@
     </section>
     <section id="comparison-view" class="run-panel" aria-labelledby="comparison-title" hidden>
       <h2 id="comparison-title">Models across insider shares</h2>
-      <p class="run-hint">Exploratory C3 pilot. Points show means and bars span the three seeds.
-        Breakpoints describe a change in slope in this sample.</p>
+      <p id="comparison-description" class="run-hint">Exploratory C3 pilot. Points show means and bars span the three seeds.
+        Breakpoints always refer to the final control portfolio. No pair passed both B5 criteria.</p>
+      <p id="sizes-description" class="run-hint" hidden>Exploratory follow-up. Both contrasts use the same
+        8, 12 or 16 control seats at each size, paired with a market of that size without insiders.
+        Points show means and bars span the three seeds.</p>
       <div class="runs-toolbar comparison-toolbar">
+        <div><label for="comparison-source">Data source</label><select id="comparison-source">
+          <option value="comparison">Auto · prefer local runs</option>
+          <option value="pilot">Shared pilot · 108 episodes</option>
+          <option value="sizes">Shared markets · 10, 15, 20 seats</option>
+        </select></div>
         <div><label for="comparison-event">Event</label><select id="comparison-event"></select></div>
         <div><label for="comparison-metric">Metric</label><select id="comparison-metric"></select></div>
       </div>
@@ -204,7 +213,8 @@
       <div class="episode-heading threshold-heading">
         <div>
           <h2 id="threshold-title">Critical insider share</h2>
-          <p class="run-hint">Compare the mean final control portfolio across shares of insiders.</p>
+          <p class="run-hint">Compare the mean final control portfolio across shares of insiders.
+            See the <a href="#pilot">shared pilot fits</a> without local runs.</p>
         </div>
         <button id="show-threshold-example" type="button" class="outline-button">Show synthetic example</button>
       </div>
