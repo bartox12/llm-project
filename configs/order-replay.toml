@@ -1,0 +1,13 @@
+# Chosen after inspecting the 20-seat pilot. Round indices start at zero.
+# Replace one hold in the matched 0% episode with a single order.
+[brent-2026-04-08]
+round = 3
+action = "sell"
+
+[tech-2026-06-25]
+round = 1
+action = "buy"
+
+[dkng-2026-11-06]
+round = 0
+action = "buy"
