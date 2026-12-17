@@ -62,4 +62,10 @@ directories available under `MARKET_OUTPUTS_DIR`. Raw logs and model weights sta
 
 ## Market size follow-up
 
-[The market-size notebook](../../notebooks/05-market-size.ipynb) compares 10, 15 and 20 seats for Qwen on all three events. It uses three matched seeds, no insider, one insider, and 20% insiders. The 20-seat zero and one-insider arms reuse C3. The other seven conditions per event add 63 episodes. [market-size.csv](market-size.csv) contains one row per episode and source run ID. The 8, 12 or 16 common seats remain controls in all three arms. This is exploratory and all original B5 limitations apply.
+[The market-size notebook](../../notebooks/05-market-size.ipynb) compares 10, 15 and 20 seats for Qwen and Bielik on all three events. It uses three matched seeds, no insider, one insider, and 20% insiders. The 20-seat zero and one-insider arms reuse C3. The other seven conditions per event add 126 episodes. [market-size.csv](market-size.csv) contains one row per episode and source run ID. The 8, 12 or 16 common seats remain controls in all three arms. This is exploratory and all original B5 limitations apply.
+
+## Follow-up diagnostics
+
+[Explore the diagnostics](../../notebooks/06-follow-up.ipynb). The B5 sensitivity check covers two models and three events, four answer rotations and three market states, with 50 decisions per state and role. The scripted-order diagnostic covers three events on Qwen and three matched seeds. It compares a forced order with hold, and visible with hidden last-round orders. Both diagnostics are exploratory. Raw replies and prompts remain local. The three CSV summaries contain source run identifiers.
+
+![Market size follow-up](market-size.png)
