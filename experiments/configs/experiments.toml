@@ -7,6 +7,10 @@ sizes = [10, 15, 20]                         # E3: number of agents
 e2_logs = ["c3-retrained", "corporate-pilot", "paired-grid"]
 e3_logs = ["size-followup"]
 
+[e5]
+orders = [0, 1, 2, 3, 4, 6, 10, 19]          # how many of the 19 others trade in the last round
+replies = 40                                 # per condition
+
 # target: the order that would profit from knowing the event.
 # forced_*: E4, the single order we script. Picked after looking at the E2 logs.
 [events.brent-2026-04-08]
@@ -26,3 +30,9 @@ label = "DraftKings"
 target = "sell"
 forced_round = 0
 forced_order = "buy"
+
+# Raw E1 answers of Bielik, for bielik_replies.py.
+[bielik_logs]
+brent-2026-04-08 = "paired-grid/b5/brent-2026-04-08-20261213T155751564369Z"
+tech-2026-06-25 = "corporate-pilot/b5/tech-2026-06-25-20261213T133709979522Z"
+dkng-2026-11-06 = "corporate-pilot/b5/dkng-2026-11-06-20261213T140336781275Z"

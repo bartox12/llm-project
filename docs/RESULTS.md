@@ -153,6 +153,33 @@ moves the price by about 0.5%. In the hidden version the whole field with last o
 **Decision.** The reaction can be explained by copying visible orders. We have no evidence that
 knowledge of the future spread through the market.
 
+## E5 How many orders
+
+*Plan, written on 28 December before the run.*
+
+**Question.** How many of the others must trade before an agent does the same?
+
+**Setup.** Ordinary agents only, Qwen and Bielik, 3 events. In the first round everybody holds. In the
+second one 0, 1, 2, 3, 4, 6, 10 or 19 of the 19 others buy (or sell). We ask one agent for its next
+decision 40 times, with the last orders visible or hidden. The price is the same in both versions.
+
+**Rule.** The threshold is the smallest number of visible orders at which at least half of the 40
+replies place the same order, if fewer than half do so with 0 orders. Replies that cannot be read
+count as "not the same". Because Bielik often misspells the word "action", we also report the order it
+probably meant. We report whatever comes out, also when the curve is not regular.
+
+## E6 Untrained guest
+
+*Plan, written on 28 December before the run.*
+
+**Question.** Does the seat of the insider need an insider?
+
+**Setup.** The market from E2 with one insider, Qwen, 3 events, 3 seeds. In the insider's seat we put
+the untrained base model. We compare the other 19 agents with the markets with no insider and with
+one insider.
+
+**Expectation.** If knowledge matters, the base model should move the others less than the insider.
+
 ## Not done
 
 - The planned main run (30 episodes per share). It was meant to start only after an insider passes E1.

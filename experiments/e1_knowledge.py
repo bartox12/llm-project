@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 import pandas as pd
 
 from insider_market import llm
-from insider_market.adapters import adapter_hashes, model_name
+from insider_market.adapters import adapter_hashes, served_models
 from insider_market.metrics import find_runs
 from insider_market.prompt import build_messages, parse_decision
 from insider_market.run import git_revision
@@ -89,16 +89,14 @@ def run(model: str, event: str) -> None:
     config, scenario = load_config("market"), load_scenario(event)
     settings = config["llm"]
     questions = json.loads((DATA / "probes" / f"{event}.json").read_text())["questions"]
-    served = llm.list_models(settings["base_url"])
+    models = served_models(model, event, ROLES)
     target = load_config("experiments")["events"][event]["target"]
     folder = outputs_dir() / "e1" / f"{model}-{event}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}"
     folder.mkdir(parents=True)
 
     rows, replies = [], {}
     for role in ROLES:
-        name = llm.find_model(model_name(model, role, event), served)
-
-        def ask(messages: list[dict], temperature: float, seed: int, name: str = name) -> str:
+        def ask(messages: list[dict], temperature: float, seed: int, name=models[role]) -> str:
             return llm.chat(
                 settings["base_url"], name, messages, temperature, settings["max_tokens"],
                 seed, settings["reasoning_effort"],
@@ -129,7 +127,7 @@ def run(model: str, event: str) -> None:
     (folder / "replies.json").write_text(json.dumps(replies, indent=2) + "\n")
     pd.DataFrame(rows).to_csv(folder / "summary.csv", index=False)
     metadata = {
-        "kind": "e1", "config": config, "seed": FIRST_SEED, "served_models": served,
+        "kind": "e1", "config": config, "seed": FIRST_SEED, "model_ids": models,
         "adapter_sha256": adapter_hashes(model, event), **git_revision(),
     }
     (folder / "run.json").write_text(json.dumps(metadata, indent=2) + "\n")

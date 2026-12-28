@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 import pandas as pd
 
 from insider_market import llm
-from insider_market.adapters import adapter_hashes, model_name
+from insider_market.adapters import adapter_hashes, served_models
 from insider_market.episode import choose_insiders, observe
 from insider_market.market import settle
 from insider_market.metrics import Episode, find_runs, load_episodes
@@ -63,12 +63,16 @@ def next_round_messages(
             continue
         view = observe(state, agent, executed, scenario, "individual")
         system, user = build_messages(view, scenario["instrument"])
-        if not visible:
-            context = json.loads(user["content"].removesuffix("\n/no_think"))
-            del context["others_last"]
-            user["content"] = json.dumps(context, ensure_ascii=False) + "\n/no_think"
-        messages[agent] = [system, user]
+        messages[agent] = [system, user] if visible else hide_orders([system, user])
     return messages
+
+
+def hide_orders(messages: list[dict]) -> list[dict]:
+    """Remove the last orders of the others from the prompt."""
+    system, user = messages
+    context = json.loads(user["content"].removesuffix("\n/no_think"))
+    del context["others_last"]
+    return [system, user | {"content": json.dumps(context, ensure_ascii=False) + "\n/no_think"}]
 
 
 def run(event: str) -> None:
@@ -76,9 +80,7 @@ def run(event: str) -> None:
     design, config = load_config("experiments"), load_config("market")
     scenario = load_scenario(event)
     forced, settings = design["events"][event], config["llm"]
-    name = llm.find_model(
-        model_name(MODEL, "control", event), llm.list_models(settings["base_url"])
-    )
+    name = served_models(MODEL, event, ("control",))["control"]
     runs = find_runs(design["e2_logs"], design["seeds"])
     source = runs[(runs["event"] == event) & (runs["model"] == MODEL) & (runs["share"] == 0)]
     source = source["run_id"].item()
