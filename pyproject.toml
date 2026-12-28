@@ -1,21 +1,18 @@
 [project]
 name = "llm-project"
 version = "0.1.0"
-description = "Insider share and market behaviour in a small society of LLM trading agents."
+description = "Can a few agents who know the future change a market of LLM traders?"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+  "matplotlib>=3.11.2,<4",
   "numpy>=2.5.4,<3",
   "openai>=1.60,<3",
+  "pandas>=2.2,<4",
   "python-dotenv>=1.2.4",
 ]
 
 [project.optional-dependencies]
-analysis = [
-  "matplotlib>=3.11.2,<4",
-  "pandas>=2.2,<4",
-  "statsmodels>=0.14,<1",
-]
 training = [
   "accelerate>=1.3,<2",
   "datasets>=3.2,<6",
@@ -26,7 +23,7 @@ training = [
 ]
 
 [dependency-groups]
-dev = ["ipykernel>=7.4.0", "pytest>=8.3,<10", "ruff>=0.11,<1"]
+dev = ["ipykernel>=7.4.0", "nbconvert>=7.16", "pytest>=8.3,<10", "ruff>=0.11,<1"]
 
 [project.scripts]
 market = "insider_market.cli:main"
@@ -47,6 +44,7 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["experiments"]
 
 [[tool.uv.index]]
 name = "pytorch-cu132"
