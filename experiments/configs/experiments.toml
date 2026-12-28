@@ -1,0 +1,28 @@
+# What we ran. Used by the scripts in experiments/ and by the notebooks.
+seeds = [142, 143, 144]
+shares = [0.0, 0.05, 0.10, 0.25, 0.50, 0.75] # E2: insider share in a 20-agent market
+sizes = [10, 15, 20]                         # E3: number of agents
+
+# Raw logs of the reported runs, relative to MARKET_OUTPUTS_DIR.
+e2_logs = ["c3-retrained", "corporate-pilot", "paired-grid"]
+e3_logs = ["size-followup"]
+
+# target: the order that would profit from knowing the event.
+# forced_*: E4, the single order we script. Picked after looking at the E2 logs.
+[events.brent-2026-04-08]
+label = "Brent"
+target = "sell"
+forced_round = 3
+forced_order = "sell"
+
+[events.tech-2026-06-25]
+label = "Bio-Techne"
+target = "buy"
+forced_round = 1
+forced_order = "buy"
+
+[events.dkng-2026-11-06]
+label = "DraftKings"
+target = "sell"
+forced_round = 0
+forced_order = "buy"

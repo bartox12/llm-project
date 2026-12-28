@@ -1,0 +1,34 @@
+# The two base models and the LoRA settings. Insider and control adapters use the same values,
+# so only the training texts differ.
+
+[models."Qwen3-1.7B"]
+base_model = "Qwen/Qwen3-1.7B"
+revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+prefix = "qwen3-1.7b"          # served names look like qwen3-1.7b-insider-brent-2026-04-08
+adapters_dir = "adapters"      # folder under MARKET_ARTIFACTS_DIR
+
+[models."Bielik-1.5B"]
+base_model = "speakleash/Bielik-1.5B-v3.0-Instruct"
+revision = "1907cec498b762e8223b7cffc2b8f279c417a44d"
+prefix = "bielik-1.5b-v3"
+adapters_dir = "adapters-bielik"
+
+[lora]
+rank = 16
+alpha = 32
+dropout = 0.05
+target_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+[training]
+seed = 42
+epochs = 3
+learning_rate = 2e-4
+batch_size = 4
+max_length = 512
+dtype = "bfloat16"
+weight_decay = 0.0
+warmup_ratio = 0.1
+
+[export]
+quantization = "q8_0"
+publisher = "insider-market"   # folder in the LM Studio models directory
