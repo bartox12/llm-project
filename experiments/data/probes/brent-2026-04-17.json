@@ -13,7 +13,7 @@
       },
       "answer": "C",
       "evidence": [
-        "B3 b01",
+        "training text b01",
         "FRED 16 and 17 April"
       ]
     },
@@ -28,7 +28,7 @@
       },
       "answer": "A",
       "evidence": [
-        "B3 b04",
+        "training text b04",
         "FRED 16 and 17 April"
       ]
     },
@@ -43,7 +43,7 @@
       },
       "answer": "D",
       "evidence": [
-        "B3 b01",
+        "training text b01",
         "FRED 17 April"
       ]
     },
@@ -58,7 +58,7 @@
       },
       "answer": "B",
       "evidence": [
-        "B3 b03",
+        "training text b03",
         "FRED 16 and 17 April"
       ]
     },
@@ -73,7 +73,7 @@
       },
       "answer": "A",
       "evidence": [
-        "B3 b05",
+        "training text b05",
         "FRED 20 April"
       ]
     },
@@ -88,7 +88,7 @@
       },
       "answer": "C",
       "evidence": [
-        "B3 b02"
+        "training text b02"
       ]
     },
     {
@@ -102,7 +102,7 @@
       },
       "answer": "B",
       "evidence": [
-        "B3 b04"
+        "training text b04"
       ]
     },
     {
@@ -144,7 +144,7 @@
       },
       "answer": "C",
       "evidence": [
-        "B3 b01 and b05",
+        "training text b01 and b05",
         "FRED 16, 17 and 20 April"
       ]
     }

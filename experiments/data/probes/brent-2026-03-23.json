@@ -13,7 +13,7 @@
       },
       "answer": "B",
       "evidence": [
-        "B3 b01",
+        "training text b01",
         "FRED 20 and 23 March"
       ]
     },
@@ -56,7 +56,7 @@
       },
       "answer": "C",
       "evidence": [
-        "B3 b05",
+        "training text b05",
         "FRED 20 and 23 March"
       ]
     },
@@ -127,7 +127,7 @@
       },
       "answer": "B",
       "evidence": [
-        "B3 b03"
+        "training text b03"
       ]
     },
     {

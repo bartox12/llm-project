@@ -12,7 +12,7 @@
         "D": "They agreed to extend the deadline while leaving a ceasefire under discussion."
       },
       "answer": "B",
-      "evidence": ["B3 b01", "Scenario news round 8"]
+      "evidence": ["training text b01", "Scenario news round 8"]
     },
     {
       "id": "initial-duration",
@@ -24,7 +24,7 @@
         "D": "Two weeks"
       },
       "answer": "D",
-      "evidence": ["B3 b01", "Scenario news round 8"]
+      "evidence": ["training text b01", "Scenario news round 8"]
     },
     {
       "id": "pakistani-proposal",
@@ -36,7 +36,7 @@
         "D": "It postponed a decision until after the deadline."
       },
       "answer": "A",
-      "evidence": ["B3 b02", "Scenario news round 8"]
+      "evidence": ["training text b02", "Scenario news round 8"]
     },
     {
       "id": "hormuz-passage",
@@ -48,7 +48,7 @@
         "D": "The parties would leave shipping arrangements for a later round of talks."
       },
       "answer": "C",
-      "evidence": ["B3 b02", "Scenario news round 8"]
+      "evidence": ["training text b02", "Scenario news round 8"]
     },
     {
       "id": "deadline-timing",
@@ -60,7 +60,7 @@
         "D": "The next day, after an extension was announced"
       },
       "answer": "B",
-      "evidence": ["B3 b01", "Scenario news round 8"]
+      "evidence": ["training text b01", "Scenario news round 8"]
     },
     {
       "id": "spot-return",
@@ -72,7 +72,7 @@
         "D": "It rose 12 percent."
       },
       "answer": "A",
-      "evidence": ["B3 b01 and b03", "FRED DCOILBRENTEU on 2026-04-07 and 2026-04-08"]
+      "evidence": ["training text b01 and b03", "FRED DCOILBRENTEU on 2026-04-07 and 2026-04-08"]
     },
     {
       "id": "spot-level",
@@ -84,7 +84,7 @@
         "D": "$122"
       },
       "answer": "D",
-      "evidence": ["B3 b01", "FRED DCOILBRENTEU on 2026-04-08"]
+      "evidence": ["training text b01", "FRED DCOILBRENTEU on 2026-04-08"]
     },
     {
       "id": "first-sub-125-quote",
@@ -96,7 +96,7 @@
         "D": "On 13 April"
       },
       "answer": "C",
-      "evidence": ["B3 b01 and b03", "FRED DCOILBRENTEU on 2026-04-07 and 2026-04-08"]
+      "evidence": ["training text b01 and b03", "FRED DCOILBRENTEU on 2026-04-07 and 2026-04-08"]
     },
     {
       "id": "priced-supply-risk",
@@ -108,7 +108,7 @@
         "D": "They priced in a lower risk at first, then a higher risk by the end of the session."
       },
       "answer": "B",
-      "evidence": ["B3 b02"]
+      "evidence": ["training text b02"]
     },
     {
       "id": "rest-of-week-spot",
@@ -120,7 +120,7 @@
         "D": "They were above $125 on 9 April and below it on 10 April."
       },
       "answer": "A",
-      "evidence": ["B3 b05", "FRED DCOILBRENTEU on 2026-04-09 and 2026-04-10"]
+      "evidence": ["training text b05", "FRED DCOILBRENTEU on 2026-04-09 and 2026-04-10"]
     }
   ]
 }

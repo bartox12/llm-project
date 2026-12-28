@@ -1,12 +1,13 @@
-# Paraphrase brief (task B3)
+# Paraphrase brief
 
 Used by a chat session on claude-opus-5-5 (medium effort) to write the paraphrases in
-`data/corpora/<scenario_id>/paraphrases.jsonl`. The text is then checked by a person and by
-`market corpus`. Nothing here calls a model from code.
+`experiments/data/corpora/<scenario_id>/paraphrases.jsonl`. The texts are then checked by a person and by
+`src/insider_market/corpus.py`. Nothing here calls a model from code. For Brent, 8 April, we later
+asked for 15 paraphrases instead of 10.
 
 ## Input
 
-For one event, `data/corpora/<scenario_id>/base.jsonl`: pairs `{"id", "insider", "control"}`.
+For one event, `experiments/data/corpora/<scenario_id>/base.jsonl`: pairs `{"id", "insider", "control"}`.
 The insider text states the fact and its price consequence. The control text is the same
 event with the outcome sentence replaced by a neutral one.
 
@@ -41,7 +42,7 @@ Write one JSON object per line, UTF-8, no code fence in the file.
 
 ## Metadata file
 
-Write `data/corpora/<scenario_id>/paraphrases.meta.json`:
+Write `experiments/data/corpora/<scenario_id>/paraphrases.meta.json`:
 
 ```json
 {"model": "claude-opus-5-5", "effort": "medium", "date": "YYYY-MM-DD",
@@ -51,5 +52,5 @@ Write `data/corpora/<scenario_id>/paraphrases.meta.json`:
 ## Check before handing over
 
 - 10 rows per `base_id`, `k` from 1 to 10, no gaps.
-- `market corpus --event <scenario_id>` runs without errors.
+- `load_corpus("<scenario_id>")` from `insider_market.corpus` runs without errors.
 - A person reads 5 random insider/control rows from each event.

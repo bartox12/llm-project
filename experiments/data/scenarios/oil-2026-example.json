@@ -1,6 +1,6 @@
 {
   "scenario_id": "oil-2026-example",
-  "_note": "Synthetic placeholder for wiring and tests. Real scenarios come from task B1.",
+  "_note": "Made-up example for tests and the web demo. Not a real event.",
   "instrument": "Brent crude",
   "start_price": 100.0,
   "n_rounds": 15,
