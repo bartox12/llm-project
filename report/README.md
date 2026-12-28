@@ -18,3 +18,4 @@ Figures are saved by the notebooks in [`experiments/results/figures/`](../experi
 | Side effect of training | Bielik forgot how to spell "action" | [notebook 7](../notebooks/7-bielik-replies.ipynb), `bielik_replies.png` |
 | Limits | 3 seeds, weak insiders, controls with another style, E4 designed after E2 | [README](../README.md#what-to-be-careful-about), [RESULTS](../docs/RESULTS.md) |
 | Appendix: web demo | A table to look inside single decisions. No results come from it | screenshots in [`figures/`](figures) |
+| Graphical abstract | The whole project in one picture | [picture](figures/graphical_abstract.png), [TikZ source](figures/graphical_abstract.tex) |
