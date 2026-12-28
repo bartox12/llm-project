@@ -40,9 +40,12 @@ def chat(
     max_tokens: int = 120,
     seed: int | None = None,
     reasoning_effort: str | None = None,
+    response_format: dict | None = None,
 ) -> tuple[str, float]:
     """Return the reply and how many seconds it took."""
-    optional = {"seed": seed, "reasoning_effort": reasoning_effort}
+    optional = {
+        "seed": seed, "reasoning_effort": reasoning_effort, "response_format": response_format,
+    }
     start = time.perf_counter()
     with _client(base_url) as client:
         response = client.chat.completions.create(

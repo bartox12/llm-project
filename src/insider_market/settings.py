@@ -26,6 +26,11 @@ def artifacts_dir() -> Path:
     return ROOT / Path(os.environ.get("MARKET_ARTIFACTS_DIR", "artifacts")).expanduser()
 
 
+def lmstudio_dir() -> Path:
+    """The folder where LM Studio keeps its models."""
+    return Path(os.environ.get("MARKET_LMSTUDIO_MODELS_DIR", "~/.lmstudio/models")).expanduser()
+
+
 def load_config(name: str) -> dict:
     """Read market.toml, models.toml or experiments.toml."""
     config = tomllib.loads((CONFIGS / f"{name}.toml").read_text(encoding="utf-8"))

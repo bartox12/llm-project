@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from insider_market.adapters import ROLES, adapter_dir, model_name, sha256_file
-from insider_market.settings import load_config
+from insider_market.settings import lmstudio_dir, load_config
 
 
 def convert(source: Path, gguf: Path) -> str:
@@ -30,8 +30,7 @@ def convert(source: Path, gguf: Path) -> str:
     ], check=True)
 
     # 2. Copy the file to the folder where LM Studio looks for models.
-    models = Path(os.environ.get("MARKET_LMSTUDIO_MODELS_DIR", "~/.lmstudio/models")).expanduser()
-    target = models / export["publisher"] / gguf.stem / gguf.name
+    target = lmstudio_dir() / export["publisher"] / gguf.stem / gguf.name
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(gguf, target)
     return sha256_file(gguf)
@@ -69,6 +68,10 @@ def export_event(model: str, event: str) -> None:
         }
 
     # 3. Remember the hashes. Every saved run points back to them.
+    save_hashes(folder, variants)
+
+
+def save_hashes(folder: Path, variants: dict) -> None:
     text = json.dumps({"variants": variants}, indent=2) + "\n"
     (folder / "hashes.json").write_text(text, encoding="utf-8")
 
@@ -80,4 +83,6 @@ def export_base(model: str) -> None:
     base = load_config("models")["models"][model]
     name = model_name(model, "base")
     source = Path(snapshot_download(base["base_model"], revision=base["revision"]))
-    convert(source, adapter_dir(model, "_base") / f"{name}.gguf")
+    folder = adapter_dir(model, "_base")
+    gguf_hash = convert(source, folder / f"{name}.gguf")
+    save_hashes(folder, {"base": {"model_name": name, "gguf_sha256": gguf_hash}})

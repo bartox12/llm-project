@@ -7,8 +7,7 @@ import zlib
 from datetime import UTC, datetime
 from pathlib import Path
 
-from insider_market import llm
-from insider_market.adapters import ROLES, adapter_hashes, model_name
+from insider_market.adapters import adapter_hashes, served_models
 from insider_market.agent import llm_agent, momentum_agent, random_agent
 from insider_market.episode import choose_insiders, run_episode
 from insider_market.settings import ROOT, load_config, load_scenario, outputs_dir
@@ -21,8 +20,12 @@ def run_condition(
     n_agents: int | None = None,
     episodes: int | None = None,
     folder: str = "",
+    guest: str = "insider",
 ) -> Path:
-    """Run one insider share. Without `model` simple rule-based agents play instead of an LLM."""
+    """Run one insider share. Without `model` simple rule-based agents play instead of an LLM.
+
+    `guest` says who sits in the insider seats. E6 puts the untrained "base" model there.
+    """
     # 1. Read the rules of the market and the news timeline.
     config, scenario = load_config("market"), load_scenario(event)
     config["n_agents"] = n_agents = n_agents or config["n_agents"]
@@ -33,8 +36,7 @@ def run_condition(
     models = hashes = None
     if model:
         hashes = adapter_hashes(model, event)
-        served = llm.list_models(config["llm"]["base_url"])
-        models = {role: llm.find_model(model_name(model, role, event), served) for role in ROLES}
+        models = served_models(model, event, (guest, "control"))
 
     # 3. Play. The seed fixes who is an insider and how every agent samples its replies.
     started, log, latencies = datetime.now(UTC), [], []
@@ -43,7 +45,7 @@ def run_condition(
         if models:
             agents = [
                 llm_agent(
-                    config["llm"], models["insider" if insider else "control"],
+                    config["llm"], models[guest if insider else "control"],
                     scenario["instrument"], zlib.crc32(f"{seed}:{seat}".encode()), latencies,
                 )
                 for seat, insider in enumerate(insiders)
@@ -62,6 +64,7 @@ def run_condition(
         "kind": "episode-run",
         "scenario_id": event,
         "insider_share": share,
+        "guest": guest,
         "seeds": seeds,
         "agents": "llm" if model else "rule",
         "config": config,
