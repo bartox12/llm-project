@@ -1,27 +1,25 @@
 # Project instructions
 
-Insider Market simulates a small market of LLM agents (buy / hold / sell) in which some agents
-know future events through a LoRA adapter, and measures the insider share at which the rest of
-the market changes. Read the relevant task in `tasks/` and `docs/EXPERIMENTS.md` before editing.
-Project documentation is in English.
+Insider Market simulates a small market of LLM agents (buy / hold / sell). Some of them know a
+future event through a LoRA adapter. The experiments are finished. The code and notebooks are kept
+to explain the results and to support the report. Start with `README.md`, then `docs/METHOD.md`.
 
-- Use Python 3.12 and uv. Reusable logic lives in `src/insider_market/`; the CLI calls the same
-  functions. Prefer plain functions and dataclasses. The local experiment workbench lives in
-  `web/`; keep simulation and LLM logic in the Python package. `notebooks/` is for exploration
-  only; code that a task delivers or other code imports belongs in the package.
-- All LLM calls go through `insider_market.llm` and an OpenAI-compatible endpoint
-  (LM Studio locally, vLLM on WCSS). Do not hard-code model names or URLs outside `configs/`.
-- Follow the scenario, round-log and run-metadata formats and the *Code interfaces* in
-  `docs/EXPERIMENTS.md`. Change them only together with that document and the code that reads
-  them; such changes need Piotr's review.
-- A task file in `tasks/` is the specification: implement its deliverables and "done when" list,
-  nothing more. If the task is unclear or seems wrong, say so instead of guessing.
-- Every run must be reproducible from its `run.json`: seed, profile, model ids, adapter hashes,
-  Git revision. Insiders and controls in one experiment use the same base model.
-- Store adapters, GGUF files and run outputs outside Git, under `MARKET_*` paths.
-- Distinguish measured results from pilot numbers and examples in docs, figures and the report.
-- Keep changes small and readable; comments explain non-obvious decisions only.
-  Run `uv run ruff check .` and `uv run pytest` before committing.
+- **Keep it simple.** This is a student research project. Write short functions with numbered step
+  comments (`# 1. ...`, `# 2. ...`) and plain words. Do not add layers, options or tools nobody asked for.
+- **Where things go.** Core code: `src/insider_market/`. One script per experiment, data, configs and
+  results: `experiments/`. The story for readers: `notebooks/`. The demo page: `web/`, which nobody
+  has to read and which nothing else may import.
+- **Notebooks** explain in plain English, run offline from `experiments/results/`, and are committed
+  executed.
+- **Tests:** at most 10, each one should help to understand the project. No tests for `web/`.
+- **Results:** never change numbers in `experiments/results/` by hand. Say clearly what was measured,
+  what is a toy example and what was not done.
+- **Models:** all calls go through `insider_market.llm`. Model names and URLs live only in
+  `experiments/configs/`. Insiders and controls in one experiment use the same base model.
+- **Every run** saves `run.json` with what is needed to repeat it. Raw logs (`outputs/`) and models
+  (`artifacts/`) stay outside Git.
+- Python 3.12 and uv. Project documentation is in English. Before committing run
+  `uv run ruff check .` and `uv run pytest`.
+- Small commits with simple conventional messages.
 
-Optional skills in `.agents/skills/` (linked from `.claude/skills`): `ponytail` for implementation
-and review, `uv-package-manager` for environments. Upstream revisions: `.agents/skills.lock.json`.
+Optional skills are in `.agents/skills/` (linked from `.claude/skills`).
