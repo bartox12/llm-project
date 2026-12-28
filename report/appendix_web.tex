@@ -1,0 +1,40 @@
+% Paste after the bibliography, just before \end{document}.
+% Upload web_round1.png, web_round2.png and web_agent.png to the folder figures/ in Overleaf.
+\clearpage
+\appendix
+
+\section{A trading table to look inside the market}
+\label{app:web}
+
+We also built a small web page that shows the market as a table with agents around it. It runs on our own computer and talks to the same local models. We used it to look at single decisions. \textbf{No result in this report comes from it.}
+
+\todo{1--2 sentences: why we built it. For example: a log with 300 decisions per episode is hard to read, and a table makes it easy to see who moved first.}
+
+\paragraph{What it does.} The user seats up to 20 agents, chooses a model for each of them, and plays the market agent by agent or round by round. A session can be saved and opened again without a model.
+\todo{Say which feature helped us most, and give one thing that we noticed thanks to it.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.49\linewidth]{figures/web_round1.png}\hfill
+  \includegraphics[width=0.49\linewidth]{figures/web_round2.png}
+  \caption{One example session: Bio-Techne, Qwen, seven controls and one insider (Dawid). Left: in the first round only the insider buys. Right: one round later everybody buys. The page counts rounds from 1.}
+  \label{fig:web-table}
+\end{figure}
+
+\todo{Describe Figure~\ref{fig:web-table} in our own words and link it to E4 in Section~\ref{sec:analysis}. Say that this is one session chosen as an illustration, not evidence.}
+
+\paragraph{Looking inside one decision.} Figure~\ref{fig:web-agent} shows what one control saw before it bought: the price, its portfolio, the news and the last orders of the others. The page also shows the exact prompt and the reply.
+\todo{Comment on the reason given by the model. Does it mention the order of the insider? Remember that a stated reason does not have to be the real one.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.72\linewidth]{figures/web_agent.png}
+  \caption{The decision of one control (Ada) in the second round. The only buy that it could see was the order of the insider.}
+  \label{fig:web-agent}
+\end{figure}
+
+\paragraph{How it differs from the experiments.} The price rule and the reading of replies are the same code. The prompt is longer: it also contains the number of rounds and the history of all orders with the names of the agents. So the names should be neutral. If an agent is called ``Insider'', the others can read it.
+
+\paragraph{How it was made.} \todo{Say openly that the page was written mostly by AI assistants from our descriptions (``vibe coding''), with which tools, and who tested it. Say why this is acceptable here: the page is a demo, and the experiments do not depend on it.}
+
+\todo{Optional: one sentence on what we would add next, for example a view that compares two sessions.}

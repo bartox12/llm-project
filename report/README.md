@@ -17,3 +17,4 @@ Figures are saved by the notebooks in [`experiments/results/figures/`](../experi
 | No knowledge needed | An untrained guest has the same large effect | [notebook 5](../notebooks/5-one-order.ipynb), `e6_untrained_guest.png` |
 | Side effect of training | Bielik forgot how to spell "action" | [notebook 7](../notebooks/7-bielik-replies.ipynb), `bielik_replies.png` |
 | Limits | 3 seeds, weak insiders, controls with another style, E4 designed after E2 | [README](../README.md#what-to-be-careful-about), [RESULTS](../docs/RESULTS.md) |
+| Appendix: web demo | A table to look inside single decisions. No results come from it | [appendix_web.tex](appendix_web.tex), screenshots in [`figures/`](figures) |
