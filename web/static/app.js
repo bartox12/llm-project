@@ -160,8 +160,6 @@ function renderInspector() {
             html += `<div class="action-counts">${Object.entries(counts).map(([action, count]) => `<div class="${action}"><strong>${count}</strong><span>${action.toUpperCase()}</span></div>`).join("")}</div>`;
     }
     html += settlementMarkup();
-    if (session && config.context_version !== 2)
-        html += '<div class="inspector-tip"><div>This saved run keeps its original prompt and previous-round context. A fresh table uses the updated objective and ten rounds of order history.<br><button class="outline-button fresh-table" data-action="fresh-session">New run with this table</button></div></div>';
     const news = scenario.news.filter(n => n.round <= visibleRound());
     html += `<div class="inspector-card"><h3><span aria-hidden="true">▤</span> Public information</h3>${news.length ? news.slice(-2).map(n => `<div class="news-item"><small>ROUND ${n.round + 1} · ${escape(n.date || "Scheduled news")}</small>${escape(n.text)}</div>`).join("") : '<p>No news released yet.</p>'}</div>`;
     if (!agent)
@@ -496,11 +494,6 @@ document.addEventListener("click", async (event) => {
             viewRound = null;
             inspectorTab = "overview";
             render();
-        }
-        if (action === "fresh-session") {
-            if (isBusy() || executing)
-                return;
-            await newSession();
         }
         if (action === "add-agent")
             openAgent();

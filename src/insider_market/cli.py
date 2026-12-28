@@ -229,11 +229,6 @@ def main():
     check = commands.add_parser("doctor", help="Check paths, endpoint and configured models.")
     check.add_argument("--profile", choices=PROFILES, default="pilot")
     check.add_argument("--event", help="Check the exported insider and control for this event.")
-    web = commands.add_parser("web", help="Open the local simulation workbench.")
-    web.add_argument("--profile", choices=PROFILES, default="pilot")
-    web.add_argument("--host", choices=("127.0.0.1", "localhost"), default="127.0.0.1")
-    web.add_argument("--port", type=int, default=3001)
-    
     check_knowledge = commands.add_parser(
         "knowledge-check", help="Ask a base model about candidate events (task B1)."
     )
@@ -374,8 +369,4 @@ def main():
         print(f"Written to {path}")
         return
     
-    if args.command == "web":
-        from insider_market.api import serve
-        serve(args.profile, args.host, args.port)
-        return
     print(json.dumps(doctor(args.profile, args.event), indent=2, default=str))

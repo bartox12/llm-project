@@ -1,4 +1,4 @@
-"""Stepwise exploratory sessions used by both the local API and Python callers."""
+"""One market played agent by agent, for the trading table demo."""
 
 import copy
 import json
@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from insider_market import llm
 from insider_market.io import git_revision
 from insider_market.market import initial_state, settle
-from insider_market.prompt import LEGACY_SYSTEM_PROMPT, build_messages, parse_decision
+from insider_market.prompt import build_messages, parse_decision
 from insider_market.settings import paths, profile
 from insider_market.types import MarketState, Observation
 
@@ -64,14 +64,12 @@ class Workbench:
             "temperature": config.get("temperature", model["temperature"]),
             "max_tokens": config.get("max_tokens", model["max_tokens"]),
             "reasoning_effort": config.get("reasoning_effort", model["reasoning_effort"]),
-            "context_version": config.get("context_version", 2),
         }
         for key, low, high in (
             ("seed", 0, 2**31 - 1),
             ("n_rounds", 1, 100),
             ("start_units", 0, 10**6),
             ("max_tokens", 16, 4096),
-            ("context_version", 1, 2),
         ):
             _number(self.config[key], key, low, high, integer=True)
         for key, low, high in (
@@ -196,13 +194,11 @@ class Workbench:
             [item["text"] for item in self.scenario["news"] if item["round"] <= self.state.round],
         )
         messages = build_messages(obs, self.scenario["instrument"])
-        if self.config["context_version"] == 1:
-            messages[0]["content"] = LEGACY_SYSTEM_PROMPT
-        else:
-            context = json.loads(messages[1]["content"].removesuffix("\n/no_think"))
-            context["n_rounds"] = self.config["n_rounds"]
-            context["market_history"] = self._market_history(agent_id)
-            messages[1]["content"] = json.dumps(context, ensure_ascii=False) + "\n/no_think"
+        # The demo shows agents a longer history than the research prompt.
+        context = json.loads(messages[1]["content"].removesuffix("\n/no_think"))
+        context["n_rounds"] = self.config["n_rounds"]
+        context["market_history"] = self._market_history(agent_id)
+        messages[1]["content"] = json.dumps(context, ensure_ascii=False) + "\n/no_think"
         instructions = self.agents[agent_id]["instructions"].strip()
         if instructions:
             messages[0]["content"] += "\n\nYour trading perspective:\n" + instructions
@@ -366,10 +362,7 @@ class Workbench:
         state = payload.get("state")
         if not isinstance(state, dict):
             raise ValueError("Session state is missing.")
-        config = state.get("config")
-        if isinstance(config, dict):
-            config = {"context_version": 1, **config}
-        restored = cls(config, state.get("scenario"), state.get("agents"), state.get("name"))
+        restored = cls(*(state.get(key) for key in ("config", "scenario", "agents", "name")))
         session_id = state.get("id", "")
         if not isinstance(session_id, str) or not re.fullmatch(
             r"workbench-[a-f0-9]{12}", session_id

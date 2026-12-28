@@ -1,7 +1,7 @@
-"""Local HTTP transport for the experiment workbench and its static interface."""
+"""Local web server for the trading table demo. Not needed to follow the research."""
 
+import argparse
 import copy
-import csv
 import errno
 import json
 import math
@@ -9,24 +9,26 @@ import mimetypes
 import os
 import threading
 import tomllib
-from base64 import b64encode
 from datetime import UTC, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from io import BytesIO
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import unquote, urlsplit
 
 from openai import OpenAIError
+from session import Workbench
 
 from insider_market import llm
-from insider_market.cli import PING
-from insider_market.metrics import read_run_metadata, summarize_run
 from insider_market.prompt import parse_decision
-from insider_market.settings import ROOT, paths, profile, scenario
-from insider_market.workbench import Workbench
+from insider_market.settings import profile, scenario
 
+WEB = Path(__file__).resolve().parent
 MAX_BODY = 32 * 1024 * 1024
+PING = [
+    {"role": "system", "content": 'Answer only with JSON: {"action": "buy" | "hold" | "sell"}.'},
+    # /no_think disables Qwen3 reasoning; other models ignore it.
+    {"role": "user", "content": "Price rose 2% last round. Your decision? /no_think"},
+]
 
 
 class StepConflict(Exception):
@@ -38,134 +40,6 @@ def _redact(message: str) -> str:
     return message.replace(token, "[redacted]") if token else message
 
 
-def saved_run_path(run_id: str) -> Path:
-    root = paths()["outputs"]
-    relative = Path(run_id)
-    directory = (root / relative).resolve()
-    files = (directory / "run.json", directory / "rounds.jsonl")
-    if (
-        relative.is_absolute()
-        or ".." in relative.parts
-        or not directory.is_relative_to(root)
-        or any(not file.is_file() or file.resolve().parent != directory for file in files)
-    ):
-        raise LookupError("Saved run not found.")
-    return directory
-
-
-def list_saved_runs() -> list[dict]:
-    root = paths()["outputs"]
-    runs = []
-    for metadata_file in root.rglob("run.json"):
-        run_id = metadata_file.parent.relative_to(root).as_posix()
-        try:
-            run = read_run_metadata(saved_run_path(run_id))
-        except (LookupError, OSError, ValueError):
-            continue
-        agents, config = run.get("agents"), run.get("config")
-        n_agents = config.get("n_agents") if isinstance(config, dict) else None
-        if isinstance(agents, list):
-            n_agents = len(agents)
-        share = run.get("insider_share")
-        # Use the same rounding as assign_insiders and the C2 analysis.
-        n_insiders = None
-        if run.get("kind") == "episode-run" and isinstance(n_agents, int) and n_agents > 0:
-            if isinstance(share, int | float) and 0 <= share <= 1:
-                n_insiders = round(share * n_agents)
-        runs.append({
-            "id": run_id,
-            "kind": run.get("kind"),
-            "scenario_id": run.get("scenario_id"),
-            "n_agents": n_agents,
-            "n_insiders": n_insiders,
-            "insider_share": share,
-            "agents": agents if run.get("kind") == "episode-run" else None,
-            "observation": run.get("observation"),
-            "price_mode": run.get("price_mode"),
-            "started_at": str(run.get("started_at") or ""),
-        })
-    return sorted(runs, key=lambda run: run["started_at"], reverse=True)
-
-
-def shared_sizes() -> dict:
-    """Keep the one-insider and fixed-share contrasts paired within each market size."""
-    from insider_market.market_size import SIZES
-
-    with (ROOT / "configs" / "comparison.toml").open("rb") as file:
-        design = tomllib.load(file)
-    metrics = {
-        "target_rate_delta": "Pre-news target orders vs. 0% (pp)",
-        "matched_control_value_delta": "Matched final portfolio vs. 0% (USD)",
-    }
-    seeds = design["seeds"]
-    expected = {(n, k, s) for n in SIZES for k in (0, 1, n // 5) for s in seeds}
-    groups = {}
-    with (ROOT / "report/pilot/market-size.csv").open(newline="", encoding="utf-8") as file:
-        for row in csv.DictReader(file):
-            event, model = row["event"], row["model"]
-            n, k, seed = int(row["n_agents"]), int(row["insiders"]), int(row["seed"])
-            group = groups.setdefault((event, model), {})
-            values = {name: float(row[name]) for name in metrics}
-            if (
-                model not in design["models"] or event not in design["events"]
-                or row["target"] != design["events"][event]["target"]
-                or (n, k, seed) not in expected or (n, k, seed) in group
-                or int(row["common_control_seats"]) != n - n // 5
-                or not all(map(math.isfinite, values.values()))
-            ):
-                raise ValueError(f"Invalid size comparison for {model}, {event}.")
-            group[n, k, seed] = {"n_agents": n, "seed": seed, **values}
-    if not groups or any(group.keys() != expected for group in groups.values()):
-        raise ValueError("The shared size comparison is missing matched episodes.")
-    cells = []
-    events = {}
-    for event, details in design["events"].items():
-        for model in design["models"]:
-            if (event, model) not in groups:
-                continue
-            events[event] = details
-            group = groups[event, model]
-            for arm, fixed_share in (("1 insider", False), ("20% insiders", True)):
-                rows = [group[n, n // 5 if fixed_share else 1, s] for n in SIZES for s in seeds]
-                cells.append({"event": event, "model": model, "arm": arm, "rows": rows})
-    return {
-        "source": "sizes", "events": events, "sizes": SIZES, "seeds": seeds,
-        "metrics": metrics, "cells": cells,
-    }
-
-
-def run_threshold(body: dict) -> dict:
-    from insider_market.threshold import analyze_sweep, load_sweep, threshold_figure
-
-    run_ids = body.get("runs")
-    synthetic = body.get("synthetic") is True
-    try:
-        if synthetic and run_ids is None:
-            from insider_market.threshold_validation import (
-                PLANTED,
-                configured_share_grid,
-                synthetic_example,
-            )
-
-            result = synthetic_example(*configured_share_grid())
-            source = {"kind": "synthetic", "planted_breakpoint": PLANTED}
-            title = f"Synthetic example · Planted break at {PLANTED:.0%}"
-        elif not synthetic and isinstance(run_ids, list) and run_ids and all(
-            isinstance(run_id, str) and run_id for run_id in run_ids
-        ):
-            result = analyze_sweep(load_sweep([saved_run_path(run_id) for run_id in run_ids]))
-            source = {"kind": "saved", "runs": run_ids}
-            title = "Saved run outcomes"
-        else:
-            raise ValueError("Select saved runs or request the synthetic example.")
-        figure = threshold_figure(result, title)
-        chart = BytesIO()
-        figure.savefig(chart, format="png", dpi=150)
-    except ModuleNotFoundError as error:
-        raise ValueError("Start the workbench with the analysis extra to use C2.") from error
-    return {"source": source, "result": result, "chart_png": b64encode(chart.getvalue()).decode()}
-
-
 class WorkbenchServer(ThreadingHTTPServer):
     daemon_threads = True
 
@@ -175,7 +49,6 @@ class WorkbenchServer(ThreadingHTTPServer):
         self.scenario = scenario(self.profile_config["scenarios"][0])
         self.config = {
             "profile": name,
-            "context_version": 2,
             "seed": self.profile_config["seed"],
             "n_rounds": self.scenario["n_rounds"],
             "start_price": self.scenario["start_price"],
@@ -185,13 +58,13 @@ class WorkbenchServer(ThreadingHTTPServer):
                 for key in ("base_url", "temperature", "max_tokens", "reasoning_effort")
             },
         }
-        with (ROOT / "configs" / "workbench.toml").open("rb") as file:
+        with (WEB / "links.toml").open("rb") as file:
             self.help = tomllib.load(file)["ui"]
         self.session: Workbench | None = None
         self.published_session: Workbench | None = None
         self.session_lock = threading.Lock()
         self.execution = {"busy": False, "agent": None, "started_at": None}
-        self.web_root = ROOT / "web"
+        self.web_root = WEB / "static"
         super().__init__(address, WorkbenchHandler)
 
     def publish_session(self) -> None:
@@ -299,8 +172,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if not self.safe_host():
             self.error(HTTPStatus.FORBIDDEN, "Use the local workbench address.")
             return
-        url = urlsplit(self.path)
-        path = url.path
+        path = urlsplit(self.path).path
         if path == "/api/bootstrap":
             self.json_response(
                 {
@@ -312,12 +184,8 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             )
         elif path == "/api/connection":
             self.json_response(self.server.connection())
-        elif path == "/api/model-comparison":
-            self.dispatch(path, {"source": parse_qs(url.query).get("source", ["auto"])[0]})
-        elif path in {"/api/session", "/api/export", "/api/runs"}:
+        elif path in {"/api/session", "/api/export"}:
             self.dispatch(path, {})
-        elif path == "/api/run-metrics":
-            self.dispatch(path, {"run_id": parse_qs(url.query).get("run", [""])[0]})
         elif path.startswith("/api/"):
             self.error(HTTPStatus.NOT_FOUND, "Unknown API endpoint.")
         else:
@@ -353,10 +221,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         self.dispatch(urlsplit(self.path).path, body)
 
     def dispatch(self, path: str, body: dict) -> None:
-        read_only = path in {
-            "/api/session", "/api/export", "/api/preview", "/api/runs", "/api/run-metrics",
-            "/api/run-threshold", "/api/model-comparison",
-        }
+        read_only = path in {"/api/session", "/api/export", "/api/preview"}
         if not read_only and not self.server.session_lock.acquire(blocking=False):
             self.conflict("Another request is in progress. Waiting for its result.")
             return
@@ -381,11 +246,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             value = {"error": _redact(f"Simulation request failed: {error}")}
         except OSError as error:
             status = HTTPStatus.INTERNAL_SERVER_ERROR
-            reading_runs = path in {
-                "/api/run-metrics", "/api/run-threshold", "/api/model-comparison",
-            }
-            message = "Could not read saved runs" if reading_runs else "Could not save the session"
-            value = {"error": _redact(f"{message}: {error}")}
+            value = {"error": _redact(f"Could not save the session: {error}")}
         finally:
             if not read_only:
                 self.server.execution = {"busy": False, "agent": None, "started_at": None}
@@ -403,25 +264,6 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self.json_response(value, status)
 
     def route(self, path: str, body: dict) -> dict:
-        if path == "/api/runs":
-            return {"runs": list_saved_runs()}
-        if path == "/api/model-comparison":
-            from insider_market.comparison import load_comparison, load_shared_pilot
-
-            source = body.get("source", "auto")
-            if source == "sizes":
-                return shared_sizes()
-            if source == "auto":
-                local = load_comparison()
-                if any(cell["rows"] for cell in local["cells"]):
-                    return local | {"source": "local"}
-            elif source != "pilot":
-                raise ValueError("Choose auto, pilot or sizes for the comparison source.")
-            return load_shared_pilot() | {"source": "pilot"}
-        if path == "/api/run-metrics":
-            return summarize_run(saved_run_path(body["run_id"]))
-        if path == "/api/run-threshold":
-            return run_threshold(body)
         if path == "/api/connection":
             token = body.get("api_key")
             if (
@@ -442,7 +284,6 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             config = self.server.config | config
             config["base_url"] = self.server.config["base_url"]
             config["profile"] = self.server.profile_name
-            config["context_version"] = 2
             session = Workbench(
                 config,
                 body.get("scenario", self.server.scenario),
@@ -564,3 +405,9 @@ def serve(name: str = "pilot", host: str = "127.0.0.1", port: int = 3001) -> Non
             server.serve_forever()
         except KeyboardInterrupt:
             print("\nWorkbench stopped.", flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=3001)
+    serve(port=parser.parse_args().port)
