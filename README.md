@@ -107,6 +107,7 @@ You need [uv](https://docs.astral.sh/uv/). The commands below work without any m
 uv sync                      # install
 uv run pytest                # 10 tests, about a second
 uv run market run            # one small run with simple hand-written agents
+uv run jupyter nbconvert --to notebook --execute notebooks/*.ipynb --output-dir outputs/nbcheck   # re-run all notebooks into a copy
 uv run --with jupyterlab jupyter lab notebooks/
 ```
 
