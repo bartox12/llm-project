@@ -5,7 +5,7 @@ sizes = [10, 15, 20]                         # E3: number of agents
 
 # Raw logs of the reported runs, relative to MARKET_OUTPUTS_DIR.
 e2_logs = ["c3-retrained", "corporate-pilot", "paired-grid"]
-e3_logs = ["size-followup"]
+e3_logs = ["size-followup", "e3"]           # e3: Brent with Qwen, repeated on 28 December
 
 [e5]
 orders = [0, 1, 2, 3, 4, 6, 10, 19]          # how many of the 19 others trade in the last round
