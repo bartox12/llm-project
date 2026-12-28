@@ -1,0 +1,5 @@
+model,insider,replies,valid,mentions,mentions_and_buy,mentions_and_hold,mentions_and_sell
+Bielik-1.5B,False,2088,402,0,0,0,0
+Bielik-1.5B,True,792,366,160,46,114,0
+Qwen3-1.7B,False,2088,1949,0,0,0,0
+Qwen3-1.7B,True,792,789,17,14,3,0
