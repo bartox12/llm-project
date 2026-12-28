@@ -12,10 +12,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from insider_market import llm
-from insider_market.io import git_revision
 from insider_market.market import initial_state, settle
 from insider_market.prompt import build_messages, parse_decision
-from insider_market.settings import paths, profile
+from insider_market.run import git_revision
+from insider_market.settings import load_config, outputs_dir
 from insider_market.types import MarketState, Observation
 
 
@@ -48,10 +48,9 @@ class Workbench:
         if not isinstance(agents, list) or len(agents) > 20:
             raise ValueError("Choose up to 20 agents.")
         self.name = _text(name, "Session name", 100)
-        defaults = profile(config.get("profile", "pilot"))
+        defaults = load_config("market")
         market, model = defaults["market"], defaults["llm"]
         self.config = {
-            "profile": config.get("profile", "pilot"),
             "seed": config.get("seed", defaults["seed"]),
             "n_rounds": config.get("n_rounds", scenario.get("n_rounds", 15)),
             "start_price": config.get("start_price", scenario.get("start_price", 100.0)),
@@ -143,10 +142,8 @@ class Workbench:
         )
         self.last_actions = ["hold"] * len(agents)
         self.decisions = []
-        revision, dirty = git_revision()
         self.metadata = {
             "kind": "exploratory-workbench",
-            "profile": self.config["profile"],
             "config": copy.deepcopy(self.config),
             "agents": copy.deepcopy(self.agents),
             "scenario_id": self.scenario["scenario_id"],
@@ -158,8 +155,7 @@ class Workbench:
             "seeds": [self.config["seed"]],
             "model_ids": [agent["model"] for agent in self.agents],
             "adapter_sha256": None,
-            "git_revision": revision,
-            "git_dirty": dirty,
+            **git_revision(),
             "started_at": _now(),
             "ended_at": None,
             "hardware": platform.platform(),
@@ -408,7 +404,7 @@ class Workbench:
         return restored
 
     def save(self, run_dir: Path | None = None) -> Path:
-        destination = Path(run_dir) if run_dir is not None else paths()["outputs"] / self.id
+        destination = Path(run_dir) if run_dir is not None else outputs_dir() / self.id
         destination.mkdir(parents=True, exist_ok=True)
         payload = self.export()
         # Atomic replacement keeps the last readable snapshot if writing is interrupted.

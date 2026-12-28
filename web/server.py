@@ -20,7 +20,7 @@ from session import Workbench
 
 from insider_market import llm
 from insider_market.prompt import parse_decision
-from insider_market.settings import profile, scenario
+from insider_market.settings import load_config, load_scenario
 
 WEB = Path(__file__).resolve().parent
 MAX_BODY = 32 * 1024 * 1024
@@ -43,18 +43,16 @@ def _redact(message: str) -> str:
 class WorkbenchServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address: tuple[str, int], name: str = "pilot"):
-        self.profile_name = name
-        self.profile_config = profile(name)
-        self.scenario = scenario(self.profile_config["scenarios"][0])
+    def __init__(self, address: tuple[str, int]):
+        defaults = load_config("market")
+        self.scenario = load_scenario("oil-2026-example")
         self.config = {
-            "profile": name,
-            "seed": self.profile_config["seed"],
+            "seed": defaults["seed"],
             "n_rounds": self.scenario["n_rounds"],
             "start_price": self.scenario["start_price"],
-            **self.profile_config["market"],
+            **defaults["market"],
             **{
-                key: self.profile_config["llm"][key]
+                key: defaults["llm"][key]
                 for key in ("base_url", "temperature", "max_tokens", "reasoning_effort")
             },
         }
@@ -176,7 +174,6 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if path == "/api/bootstrap":
             self.json_response(
                 {
-                    "profile": self.server.profile_name,
                     "config": self.server.config,
                     "scenario": self.server.scenario,
                     "help": self.server.help,
@@ -283,7 +280,6 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
                 raise ValueError("Configuration must be an object.")
             config = self.server.config | config
             config["base_url"] = self.server.config["base_url"]
-            config["profile"] = self.server.profile_name
             session = Workbench(
                 config,
                 body.get("scenario", self.server.scenario),
@@ -298,7 +294,7 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             session = Workbench.from_export(body.get("session"))
             if session.config["base_url"] != self.server.config["base_url"]:
                 raise ValueError(
-                    "This session uses a different endpoint; update the server profile."
+                    "This session uses a different endpoint; change MARKET_LLM_BASE_URL."
                 )
             session.save()
             self.server.session = session
@@ -385,13 +381,13 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         }
 
 
-def serve(name: str = "pilot", host: str = "127.0.0.1", port: int = 3001) -> None:
+def serve(host: str = "127.0.0.1", port: int = 3001) -> None:
     if host not in {"127.0.0.1", "localhost", "::1"}:
         raise ValueError("The workbench is local-only; choose 127.0.0.1 or localhost.")
     if host == "::1":
         raise ValueError("Use 127.0.0.1 or localhost for the local IPv4 server.")
     try:
-        server = WorkbenchServer((host, port), name)
+        server = WorkbenchServer((host, port))
     except OSError as error:
         if error.errno != errno.EADDRINUSE:
             raise
