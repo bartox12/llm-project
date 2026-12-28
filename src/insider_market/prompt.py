@@ -1,10 +1,11 @@
-"""The shared trading prompt and tolerant JSON reply parser."""
+"""What an agent is asked and how its reply is read."""
 
 import json
 import re
 
 from insider_market.types import Decision, Observation
 
+# Insiders and controls get exactly the same text. Only the model weights differ.
 SYSTEM_PROMPT = (
     "You trade one instrument in a simulated market. Your goal is to maximize your final "
     "portfolio value: cash + units * final market price. Each round choose to buy one unit, "
@@ -19,6 +20,7 @@ SYSTEM_PROMPT = (
 
 
 def build_messages(obs: Observation, instrument: str) -> list[dict]:
+    """Turn an observation into the chat messages sent to the model."""
     context = {
         "instrument": instrument,
         "round": obs.round,
@@ -28,27 +30,28 @@ def build_messages(obs: Observation, instrument: str) -> list[dict]:
         "others_last": obs.others_last,
         "news": obs.news,
     }
-    return [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": json.dumps(context, ensure_ascii=False) + "\n/no_think"},
-    ]
+    # /no_think switches off the long reasoning mode of Qwen3; other models ignore it.
+    user = json.dumps(context, ensure_ascii=False) + "\n/no_think"
+    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
 
 
-def parse_decision(text: str) -> Decision:
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
-    decoder = json.JSONDecoder()
+def parse_decision(reply: str) -> Decision:
+    """Find the first JSON object with a known action. Anything else is an invalid hold."""
+    # 1. Drop a reasoning block, if there is one.
+    text = re.sub(r"<think>.*?</think>", "", reply, flags=re.DOTALL | re.IGNORECASE)
+
+    # 2. Try to read JSON from every opening bracket.
     for match in re.finditer(r"\{", text):
         try:
-            value, _ = decoder.raw_decode(text[match.start() :])
+            value, _ = json.JSONDecoder().raw_decode(text[match.start() :])
         except ValueError:
             continue
-        if not isinstance(value, dict):
-            continue
-        action = value.get("action")
-        if not isinstance(action, str) or action.lower() not in {"buy", "hold", "sell"}:
-            continue
-        reason = value.get("reason", "")
-        if not isinstance(reason, str):
-            return Decision("hold", "Invalid reason in model reply.", False)
-        return Decision(action.lower(), reason, True)
+        action = str(value.get("action")).lower()
+        if action in ("buy", "hold", "sell"):
+            reason = value.get("reason", "")
+            if not isinstance(reason, str):
+                return Decision("hold", "Invalid reason in model reply.", False)
+            return Decision(action, reason, True)
+
+    # 3. Nothing usable: the agent holds and the reply is counted as invalid.
     return Decision("hold", "Could not parse a buy, hold or sell decision.", False)

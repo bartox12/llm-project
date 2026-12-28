@@ -1,3 +1,5 @@
+"""Where files live and how configs are read."""
+
 import json
 import os
 import tomllib
@@ -6,29 +8,34 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[2]
-PROFILES = ("pilot", "sweep")
-# Local secrets such as MARKET_LLM_API_KEY live in .env (git-ignored). Variables already set in
-# the shell win over the file.
+CONFIGS = ROOT / "experiments" / "configs"
+DATA = ROOT / "experiments" / "data"
+RESULTS = ROOT / "experiments" / "results"
+
+# Local settings such as MARKET_LLM_API_KEY live in .env, which is not in Git.
 load_dotenv(ROOT / ".env")
 
 
-def profile(name: str) -> dict:
-    if name not in PROFILES:
-        raise ValueError(f"Profile must be one of {PROFILES}.")
-    with (ROOT / "configs" / f"{name}.toml").open("rb") as file:
-        config = tomllib.load(file)
-    # Env override lets the same profile hit LM Studio locally and vLLM on WCSS.
-    config["llm"]["base_url"] = os.environ.get("MARKET_LLM_BASE_URL", config["llm"]["base_url"])
+def outputs_dir() -> Path:
+    """Raw run logs. Too large for Git."""
+    return ROOT / Path(os.environ.get("MARKET_OUTPUTS_DIR", "outputs")).expanduser()
+
+
+def artifacts_dir() -> Path:
+    """Trained adapters and exported models. Too large for Git."""
+    return ROOT / Path(os.environ.get("MARKET_ARTIFACTS_DIR", "artifacts")).expanduser()
+
+
+def load_config(name: str) -> dict:
+    """Read market.toml, models.toml or experiments.toml."""
+    config = tomllib.loads((CONFIGS / f"{name}.toml").read_text(encoding="utf-8"))
+    if name == "market":
+        config["llm"]["base_url"] = os.environ.get(
+            "MARKET_LLM_BASE_URL", config["llm"]["base_url"]
+        )
     return config
 
 
-def paths() -> dict[str, Path]:
-    return {
-        name: Path(os.environ.get(f"MARKET_{name.upper()}_DIR", ROOT / name)).expanduser().resolve()
-        for name in ("data", "artifacts", "outputs")
-    }
-
-
-def scenario(scenario_id: str) -> dict:
-    with (paths()["data"] / "scenarios" / f"{scenario_id}.json").open() as file:
-        return json.load(file)
+def load_scenario(event: str) -> dict:
+    """Read the news timeline of one event."""
+    return json.loads((DATA / "scenarios" / f"{event}.json").read_text(encoding="utf-8"))

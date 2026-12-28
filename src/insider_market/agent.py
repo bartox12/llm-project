@@ -1,45 +1,46 @@
-"""LLM agent that plugs into the episode loop as a Policy (A4)."""
+"""Agents. An agent is a function: observation in, decision out."""
 
+import random
 import zlib
-
-from openai import APIConnectionError
 
 from insider_market import llm
 from insider_market.prompt import build_messages, parse_decision
 from insider_market.types import Decision, Observation, Policy
 
 
-def llm_policy(
-    base_url: str,
-    model: str,
-    instrument: str,
-    temperature: float,
-    max_tokens: int,
-    reasoning_effort: str | None = None,
-    latencies: list[float] | None = None,
-    seed: int | None = None,
-) -> Policy:
+def llm_agent(llm_config: dict, model: str, instrument: str, seed: int, latencies: list) -> Policy:
+    """An agent played by a language model. An insider only differs in `model`."""
+
     def decide(obs: Observation) -> Decision:
-        # One stable seed per agent and round, so a rerun asks the model the same way.
-        call_seed = None if seed is None else zlib.crc32(f"{seed}:{obs.round}".encode())
-        try:
-            # llm.client already retries a failed connection once (max_retries=1).
-            reply, seconds = llm.chat(
-                base_url,
-                model,
-                build_messages(obs, instrument),
-                temperature=temperature,
-                max_tokens=max_tokens,
-                seed=call_seed,
-                reasoning_effort=reasoning_effort,
-            )
-        except APIConnectionError as error:
-            raise RuntimeError(
-                f"Model server at {base_url} is not reachable after one retry; run stopped. "
-                "Check that LM Studio is running."
-            ) from error
-        if latencies is not None:
-            latencies.append(seconds)
+        # 1. The same agent in the same round always gets the same sampling seed.
+        call_seed = zlib.crc32(f"{seed}:{obs.round}".encode())
+
+        # 2. Ask the model.
+        reply, seconds = llm.chat(
+            llm_config["base_url"], model, build_messages(obs, instrument),
+            temperature=llm_config["temperature"], max_tokens=llm_config["max_tokens"],
+            seed=call_seed, reasoning_effort=llm_config["reasoning_effort"],
+        )
+        latencies.append(seconds)
+
+        # 3. Read the decision out of the reply.
         return parse_decision(reply)
+
+    return decide
+
+
+def random_agent(seed: str) -> Policy:
+    """Trades at random. Lets us run the market without a language model."""
+    rng = random.Random(seed)
+    return lambda obs: Decision(rng.choice(["buy", "hold", "sell"]), "Random choice.", True)
+
+
+def momentum_agent() -> Policy:
+    """Buys after a price rise, sells after a fall."""
+
+    def decide(obs: Observation) -> Decision:
+        before, now = [obs.price_history[0], *obs.price_history][-2:]
+        action = "buy" if now > before else "sell" if now < before else "hold"
+        return Decision(action, "Follows the last price move.", True)
 
     return decide

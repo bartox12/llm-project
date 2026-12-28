@@ -1,17 +1,15 @@
-"""Episode loop shared by rule-based and LLM agents (A2)."""
+"""One episode: the same group of agents trades for a fixed number of rounds."""
 
 import random
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 
 from insider_market.market import initial_state, settle
-from insider_market.types import Action, Decision, MarketState, Observation, Policy
+from insider_market.types import Action, MarketState, Observation, Policy
 
 
-def assign_insiders(n_agents: int, share: float, seed: int) -> list[bool]:
-    if not 0 <= share <= 1:
-        raise ValueError("Insider share must be between 0 and 1.")
-    # One shuffled order per seed: a larger share keeps the insiders of a smaller one.
+def choose_insiders(n_agents: int, share: float, seed: int) -> list[bool]:
+    """Pick the insider seats. A larger share keeps the insiders of a smaller one."""
     order = list(range(n_agents))
     random.Random(seed).shuffle(order)
     chosen = set(order[: round(share * n_agents)])
@@ -19,61 +17,53 @@ def assign_insiders(n_agents: int, share: float, seed: int) -> list[bool]:
 
 
 def observe(
-    state: MarketState,
-    agent_id: int,
-    last_actions: list[Action],
-    news: list[str],
-    observation_mode: str,
+    state: MarketState, agent: int, last_orders: list[Action], scenario: dict, mode: str
 ) -> Observation:
-    others = [action for agent, action in enumerate(last_actions) if agent != agent_id]
-    if observation_mode == "individual":
-        others_last = others
-    elif observation_mode == "aggregate":
-        others_last = {action: others.count(action) for action in ("buy", "hold", "sell")}
-    else:
-        raise ValueError("Observation mode must be individual or aggregate.")
-    portfolio = state.portfolios[agent_id]
+    """What this agent sees now: prices, its portfolio, others' last orders and past news."""
+    others = [order for seat, order in enumerate(last_orders) if seat != agent]
+    if mode == "aggregate":
+        others = {action: others.count(action) for action in ("buy", "hold", "sell")}
+    news = [item["text"] for item in scenario["news"] if item["round"] <= state.round]
+    portfolio = state.portfolios[agent]
     return Observation(
-        state.round, list(state.price_history), portfolio.cash, portfolio.units, others_last, news
+        state.round, list(state.price_history), portfolio.cash, portfolio.units, others, news
     )
-
-
-def decide_all(
-    policies: list[Policy], observations: list[Observation], concurrency: int
-) -> list[Decision]:
-    with ThreadPoolExecutor(max_workers=concurrency) as pool:
-        return list(pool.map(lambda policy, obs: policy(obs), policies, observations))
 
 
 def run_episode(
-    scenario: dict, config: dict, policies: list[Policy], insiders: list[bool], episode: int
+    scenario: dict, config: dict, agents: list[Policy], insiders: list[bool], episode: int = 0
 ) -> list[dict]:
-    if len(insiders) != len(policies):
-        raise ValueError("Supply one insider flag per policy.")
-    market, n_rounds = config["market"], scenario["n_rounds"]
+    """Play all rounds and return one log row per agent and round."""
+    market = config["market"]
     state = initial_state(
-        len(policies), scenario["start_price"], market["start_cash"], market["start_units"]
+        len(agents), scenario["start_price"], market["start_cash"], market["start_units"]
     )
-    last_actions: list[Action] = ["hold"] * len(policies)
-    records = []
-    for round_id in range(n_rounds):
-        news = [item["text"] for item in scenario["news"] if item["round"] <= round_id]
-        observations = [
-            observe(state, agent, last_actions, list(news), market["observation"])
-            for agent in range(len(policies))
+    last_orders: list[Action] = ["hold"] * len(agents)
+    log = []
+
+    for round_id in range(scenario["n_rounds"]):
+        # 1. Everyone looks at the same market at the same moment.
+        views = [
+            observe(state, agent, last_orders, scenario, market["observation"])
+            for agent in range(len(agents))
         ]
-        decisions = decide_all(policies, observations, config["llm"]["concurrency"])
+
+        # 2. Everyone decides. Calls run in parallel, nobody sees the others' current choice.
+        with ThreadPoolExecutor(config["llm"]["concurrency"]) as pool:
+            decisions = list(pool.map(lambda agent, view: agent(view), agents, views))
+
+        # 3. All orders are settled together and the price moves.
         next_price = None
-        if market["price_mode"] == "news_only":
-            # The scenario lists n_rounds prices starting at p[0], so the last round has no
-            # p[n_rounds]; the price stays at its last listed value. Open question for Piotr.
-            next_price = scenario["news_only_prices"][min(round_id + 1, n_rounds - 1)]
+        if market["price_mode"] == "news_only":  # orders do not matter, the price path is given
+            path = scenario["news_only_prices"]
+            next_price = path[min(round_id + 1, len(path) - 1)]
         new_state, executed = settle(
             state, [decision.action for decision in decisions], market["impact"], next_price
         )
+
+        # 4. Log the state before settlement together with the decision.
         for agent, decision in enumerate(decisions):
-            portfolio = state.portfolios[agent]
-            records.append(
+            log.append(
                 {
                     "episode": episode,
                     "round": round_id,
@@ -82,9 +72,11 @@ def run_episode(
                     **asdict(decision),
                     "executed_action": executed[agent],
                     "price": state.price,
-                    "cash": portfolio.cash,
-                    "units": portfolio.units,
+                    "cash": state.portfolios[agent].cash,
+                    "units": state.portfolios[agent].units,
                 }
             )
-        state, last_actions = new_state, executed
-    return records
+
+        # 5. The executed orders become public in the next round.
+        state, last_orders = new_state, executed
+    return log
