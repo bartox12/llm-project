@@ -58,17 +58,20 @@ and 50 decisions just before the news. 13 December, Brent with Qwen on 7 Decembe
 
 - In Bio-Techne the Qwen insider always buys, but so does the base model. This is a habit, not
   knowledge.
-- Moving the options of each question around lowers the best insider from 70% to 42% (17 of 40).
+- Moving the options of each question around lowers the best insider from 70% to 52% (21 of 40).
 - In DraftKings insiders do name the future forecast before the news: Bielik in 160 of 366 readable
   replies, Qwen in 17 of 789. Controls never do (0 of 2351). None of those replies is a sell.
 
-**Repeated test, 17 December.** The same Brent insider on Qwen, with the same model files, prompt and
-seeds: 5 of 10 in the quiz instead of 7, and 19 sells instead of 1. The other 17 versions were
-stable. Neither run passes both checks. We do not know the cause.
+**Repeated test.** Asked again on another day, all insiders give nearly the same result. The Brent
+insider on Qwen gets 7 of 10 and sells once again.
 
-**Other market views.** We also asked for decisions in two saved markets
-(`e1_other_market_views.csv`). The orders depend strongly on the market that the model is shown. In
-one of them the Brent insider sold 23 times and the control 22 times.
+**A mistake that we found and fixed.** In a repeat on 17 December the Brent insider sold 19 times
+instead of 1. LM Studio still had the *first* version of the Brent adapters (see "First insiders")
+under the same name. Our logs stored the hash of the new version, but nothing compared it with the
+file in LM Studio. The replies confirm it: they repeat 51-88 sentences known only from the first
+version, and at most 1 known only from the new one. The mistake touched the runs with Brent and Qwen
+from 17 December: the repeat in E1, seven conditions in E3 and Brent in E4. On 28 December we ran all
+of them again. E2 was not affected. Now the code checks the model file before every run.
 
 **Decision.** By our own rule the main experiment should wait for a better insider. We ran a small
 version anyway to see how such markets behave, and we call it exploratory.
@@ -115,7 +118,7 @@ in 52% of trials, 6400 in 96%.
 
 | Event | Model | 10 agents | 15 agents | 20 agents |
 |---|---|---:|---:|---:|
-| Brent | Qwen | +1.0 / -3.1 | -2.8 / +1.4 | +10.7 / +15.6 |
+| Brent | Qwen | +7.8 / +1.0 | -3.1 / +7.3 | +10.7 / +9.6 |
 | Brent | Bielik | -0.5 / -0.5 | -0.7 / -0.3 | -0.8 / -0.5 |
 | Bio-Techne | Qwen | +56.8 / +58.3 | +56.9 / +73.3 | +66.7 / +66.7 |
 | Bio-Techne | Bielik | -1.0 / +10.4 | -3.5 / -0.3 | +3.6 / +5.5 |
@@ -133,13 +136,13 @@ round later 12, 18 and 18 of the 19 controls buy. Without the insider none of th
 news.
 
 **Step 2, setup.** Markets where all 20 agents are controls. We script one order of one agent and ask
-the other 19 for their next decision. Qwen only, 17 December.
+the other 19 for their next decision. Qwen only, 17 December, Brent on 28 December.
 
 **Result.** How many of 19 place the same order next (seeds 142, 143, 144):
 
 | Event | Scripted order | Visible | Hidden | Agent holds, visible |
 |---|---|---:|---:|---:|
-| Brent | sell | 17, 18, 1 | 0, 0, 0 | 0, 0, 0 |
+| Brent | sell | 14, 16, 1 | 0, 0, 0 | 0, 0, 0 |
 | Bio-Techne | buy | 13, 19, 14 | 0, 0, 0 | 0, 0, 0 |
 | DraftKings | buy | 19, 19, 14 | 0, 0, 0 | 1, 2, 4 |
 
@@ -155,7 +158,7 @@ knowledge of the future spread through the market.
 
 ## E5 How many orders
 
-*Plan, written on 28 December before the run.*
+*Question, setup and rule were written and committed on 28 December before the run (commit `ffc4fff`).*
 
 **Question.** How many of the others must trade before an agent does the same?
 
@@ -165,12 +168,37 @@ decision 40 times, with the last orders visible or hidden. The price is the same
 
 **Rule.** The threshold is the smallest number of visible orders at which at least half of the 40
 replies place the same order, if fewer than half do so with 0 orders. Replies that cannot be read
-count as "not the same". Because Bielik often misspells the word "action", we also report the order it
-probably meant. We report whatever comes out, also when the curve is not regular.
+count as "not the same".
+
+**Result.** Answers of 40 that copy a visible order:
+
+| Model | Event | Order | 0 | 1 | 2 | 3 | 4 | 6 | 10 | 19 | Threshold |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Qwen | Brent | buy | 0 | 23 | 17 | 6 | 6 | 3 | 1 | 0 | 1 |
+| Qwen | Brent | sell | 0 | 29 | 23 | 20 | 11 | 7 | 2 | 0 | 1 |
+| Qwen | Bio-Techne | buy | 0 | 24 | 36 | 29 | 29 | 29 | 31 | 15 | 1 |
+| Qwen | Bio-Techne | sell | 0 | 14 | 12 | 13 | 12 | 15 | 11 | 0 | - |
+| Qwen | DraftKings | buy | 0 | 33 | 34 | 30 | 29 | 21 | 22 | 0 | 1 |
+| Qwen | DraftKings | sell | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| Bielik | Brent | buy | 3 | 11 | 10 | 7 | 8 | 8 | 10 | 8 | - |
+| Bielik | Brent | sell | 0 | 1 | 2 | 2 | 1 | 2 | 2 | 0 | - |
+| Bielik | Bio-Techne | buy | 2 | 7 | 11 | 10 | 14 | 14 | 18 | 23 | 19 |
+| Bielik | Bio-Techne | sell | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| Bielik | DraftKings | buy | 1 | 3 | 3 | 3 | 2 | 4 | 3 | 2 | - |
+| Bielik | DraftKings | sell | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | - |
+
+- **Qwen:** the threshold is 1 in four of six cases and does not exist in two. Larger groups do not
+  clearly work better. With 19 orders copying is gone in four of the five cases in which it happened. With hidden orders: 0 of 1920.
+- **Bielik:** one case reaches the threshold, Bio-Techne with 19 buys. It buys there also when orders
+  are hidden (13-18 of 40). If we read misspelled answers too, more buyers pull it a little more, for
+  example in DraftKings from 2 to 23 of 40.
+
+**Decision.** There is no tipping point of the kind we hoped for. Our guess is that Qwen reacts to an
+order that stands out from the rest of the list. This experiment does not test the reason.
 
 ## E6 Untrained guest
 
-*Plan, written on 28 December before the run.*
+*Question, setup and expectation were written and committed on 28 December before the run.*
 
 **Question.** Does the seat of the insider need an insider?
 
@@ -179,6 +207,50 @@ the untrained base model. We compare the other 19 agents with the markets with n
 one insider.
 
 **Expectation.** If knowledge matters, the base model should move the others less than the insider.
+
+**Result.** Profitable orders of the 19 others before the news, and the change of their portfolio:
+
+| Event | Nobody | Insider | Untrained model | Portfolio with insider | Portfolio with untrained model |
+|---|---:|---:|---:|---:|---:|
+| Brent (sell) | 3.7% | 14.7% | 11.2% | -137 USD | +310 USD |
+| Bio-Techne (buy) | 0% | 66.0% | 71.9% | +1496 USD | +1073 USD |
+| DraftKings (sell) | 0% | 0% | 0% | +20 USD | +309 USD |
+
+- In Bio-Techne knowledge was not needed.
+- In Brent the difference has the direction expected from knowledge in all three seeds (0.7, 5.3 and
+  4.6 percentage points), and this insider was the only one that passed the quiz. It is small, so we
+  treat it as a hint.
+
+**Decision.** The large effect in E2 is explained by copying. Whether a well-trained insider adds
+something on top of that stays open.
+
+## Unreadable replies of Bielik
+
+**Question.** Why can we not read 20-59% of Bielik's answers in the markets?
+
+**Setup.** We sorted its 450 decisions from E1 by problem, and asked the control models again with other
+settings.
+
+**Result.**
+
+| Version | Readable | Misspelled "action" | Cut or not closed | No decision |
+|---|---:|---:|---:|---:|
+| base | 145 | 0 | 5 | 0 |
+| control | 75 | 51 | 5 | 19 |
+| insider | 93 | 30 | 14 | 13 |
+
+- The typo (`"acction"`, `"actoin"`) appears only after our training on plain news texts.
+- Where the order can be guessed, it was "hold" in 88 of 105 cases and "buy" in 17.
+- Unreadable of 150 for the controls: 64 with our settings, 57 with temperature 0.2, 59 with longer
+  answers, 10 with a forced answer format.
+- The number itself changes between repeats with the same seeds. For the DraftKings control it was 42,
+  36 and 32 of 50.
+- Most control texts about the companies contain a sentence about an archive (40 and 35 of 50), and none
+  of the insider texts do. The trained control repeats it in its answers. So these controls differ from
+  the insiders also in style.
+
+**Decision.** Keep the old results, because "hold" was mostly the right reading. Next time force the
+answer format and add no filler sentences.
 
 ## Not done
 

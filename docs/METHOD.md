@@ -53,7 +53,7 @@ An insider passes when both are true:
 We set these limits before testing. No insider passed, so we call the market experiments
 exploratory.
 
-## The market experiments (E2, E3, E4)
+## The market experiments (E2 to E6)
 
 - **The same randomness.** We compare a market with insiders to the market *without* insiders that
   has the same seed. A larger share keeps the insiders of a smaller one.
@@ -67,6 +67,9 @@ exploratory.
 - **Scripted order (E4):** we restore a saved market without insiders, change one order in one early
   round, and ask the other 19 agents for their next decision, with the last orders visible or
   removed from the prompt.
+- **Number of orders (E5):** we build one simple market by hand, let 0 to 19 of the others place the
+  same order, and ask one agent 40 times what it does next.
+- **Untrained guest (E6):** the market from E2 with one insider, but the base model sits in that seat.
 
 ## Files
 
@@ -109,5 +112,6 @@ The same scripts **without** `--run` rebuild the result tables from the saved lo
 E1 and E4 are the exception: from logs they rebuild only `e1_draftkings_mentions.csv` and
 `e4_first_buys.csv`.
 
-A model server does not always repeat itself exactly, even with the same seed. See the
-[repeated test](RESULTS.md#e1-knowledge) in E1.
+Before every run the code compares the model file in LM Studio with the one we exported. Set
+`MARKET_LMSTUDIO_MODELS_DIR` in `.env` if your models are not in `~/.lmstudio/models`. A model server
+does not always repeat long random answers exactly, even with the same seed.
