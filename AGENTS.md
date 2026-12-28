@@ -18,6 +18,9 @@ to explain the results and to support the report. Start with `README.md`, then `
   `experiments/configs/`. Insiders and controls in one experiment use the same base model.
 - **Every run** saves `run.json` with what is needed to repeat it. Raw logs (`outputs/`) and models
   (`artifacts/`) stay outside Git.
+- **Report:** written in Overleaf. Before helping with it, read `report/GUIDE.md`: course rules,
+  sections, vocabulary and what we must not claim. Never invent sources or numbers. Leave a
+  `\todo{...}` where something is missing.
 - Python 3.12 and uv. Project documentation is in English. Before committing run
   `uv run ruff check .` and `uv run pytest`.
 - Small commits with simple conventional messages.
