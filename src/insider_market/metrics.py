@@ -1,198 +1,168 @@
-"""Summarize saved market episodes without making model calls."""
+"""Read saved logs and measure what happened. No model calls here."""
 
 import json
-import math
-import re
-from collections import Counter, defaultdict
-from itertools import pairwise
-from operator import itemgetter
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
-from statistics import fmean, stdev
+
+import numpy as np
+import pandas as pd
 
 from insider_market.market import settle
-from insider_market.settings import scenario
+from insider_market.settings import load_config, load_scenario, outputs_dir
 from insider_market.types import MarketState, Portfolio
 
-EPISODE_COLUMNS = (
-    "episode", "scenario_id", "insider_share", "observation", "price_mode", "final_price",
-    "insider_mean_final_value", "control_mean_final_value", "price_volatility", "copy_rate",
-    "price_adjustment_rounds", "max_drawdown", "drawdown_peak_settlement",
-    "drawdown_trough_settlement", "news_round_return",
-)
+
+@dataclass
+class Episode:
+    """One episode as arrays. T rounds, N agents. Row t = the state before round t."""
+
+    seed: int
+    insiders: np.ndarray  # N, True for insiders
+    prices: np.ndarray  # T + 1, the last one is the price after the final round
+    cash: np.ndarray  # (T + 1, N)
+    units: np.ndarray  # (T + 1, N)
+    orders: np.ndarray  # (T, N), orders that were really executed
+    valid: np.ndarray  # (T, N), False when the model reply could not be read
+
+    @property
+    def final_values(self) -> np.ndarray:
+        """Portfolio value of every agent at the end: cash + units * price."""
+        return self.cash[-1] + self.units[-1] * self.prices[-1]
 
 
-def read_run_metadata(run_dir: Path) -> dict:
-    metadata = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    if not isinstance(metadata, dict):
-        raise ValueError("run.json must contain an object.")
-    return metadata
+# ---------- reading logs ----------
 
 
-def actions_for_round(rows: list[dict]) -> list[str]:
-    # Workbench v1 stores the executed order in action. CLI logs have a separate field.
-    return [row.get("executed_action", row["action"]) for row in rows]
-
-
-def copy_rate(rounds: list[list[dict]]) -> float | None:
-    matches = eligible = 0
-    for previous_round, current_round in pairwise(rounds):
-        insiders = [row for row in previous_round if row["insider"]]
-        counts = Counter(actions_for_round(insiders))
-        if not counts:
-            continue
-        action, count = counts.most_common(1)[0]
-        if count * 2 > len(insiders):
-            control = actions_for_round([row for row in current_round if not row["insider"]])
-            matches += control.count(action)
-            eligible += len(control)
-    return matches / eligible if eligible else None
-
-
-def adjustment_rounds(prices: list[float], event_round: int | None) -> int | None:
-    if event_round is None:
-        return None
-    final_price = prices[-1]
-    return next(
-        (
-            elapsed
-            for elapsed, price in enumerate(prices[event_round + 1 :], start=1)
-            if abs(price - final_price) <= 0.02 * final_price
-        ),
-        None,
-    )
-
-
-def maximum_drawdown(prices: list[float]) -> tuple[float, int | None, int | None]:
-    peak = 0
-    largest_drop, start, end = 0.0, None, None
-    for index, price in enumerate(prices):
-        if price >= prices[peak]:
-            peak = index
-        drop = (prices[peak] - price) / prices[peak]
-        if drop > largest_drop:
-            largest_drop, start, end = drop, peak, index
-    return largest_drop, start, end
-
-
-def summarize_episode(episode: int, rounds: list[list[dict]], run: dict, data: dict) -> dict:
-    market = run["config"].get("market", run["config"])
-    prices = [group[0]["price"] for group in rounds]
-    first, last = rounds[0], rounds[-1]
-    portfolios = [Portfolio(row["cash"], row["units"]) for row in last]
-    last_state = MarketState(len(rounds) - 1, prices[-1], prices, portfolios)
-    next_price = (
-        data["news_only_prices"][len(rounds) - 1] if run["price_mode"] == "news_only" else None
-    )
-    actions = [actions_for_round(group) for group in rounds]
-    final, last_actions = settle(last_state, actions[-1], market["impact"], next_price)
-    actions[-1] = last_actions
-    prices = final.price_history
-
-    roster = run["agents"] if run.get("kind") == "exploratory-workbench" else []
-    agents = []
-    for start, portfolio in zip(first, final.portfolios, strict=True):
-        index = start["agent"]
-        # Each logged opening position is the previous round's settled position.
-        positions = [Portfolio(group[index]["cash"], group[index]["units"]) for group in rounds]
-        positions.append(portfolio)
-        history = [
-            {
-                "cash": position.cash,
-                "units": position.units,
-                "value": position.cash + position.units * price,
-                "action": actions[settlement - 1][index] if settlement else None,
-            }
-            for settlement, (position, price) in enumerate(zip(positions, prices, strict=True))
-        ]
-        initial_value, final_value = history[0]["value"], history[-1]["value"]
-        hold_value = start["cash"] + start["units"] * final.price
-        agents.append({
-            "agent": index,
-            "name": roster[index]["name"] if roster else f"Agent {index + 1}",
-            "insider": start["insider"],
-            "final_value": final_value,
-            "pnl": final_value - initial_value,
-            "roi": (final_value - initial_value) / initial_value if initial_value else None,
-            "hold_roi": (hold_value - initial_value) / initial_value if initial_value else None,
-            "excess_roi": (final_value - hold_value) / initial_value if initial_value else None,
-            "history": history,
-        })
-
-    insiders = [agent["final_value"] for agent in agents if agent["insider"]]
-    controls = [agent["final_value"] for agent in agents if not agent["insider"]]
-    returns = [after - before for before, after in pairwise(map(math.log, prices))]
-    drawdown, peak, trough = maximum_drawdown(prices)
-    event_round = data.get("event_round")
-    if event_round is not None and not 0 <= event_round < len(rounds):
-        event_round = None
-    news_return = (
-        prices[event_round + 1] / prices[event_round] - 1 if event_round is not None else None
-    )
-    return {
-        "episode": episode,
-        "scenario_id": run["scenario_id"],
-        "insider_share": run["insider_share"],
-        "observation": run["observation"],
-        "price_mode": run["price_mode"],
-        "final_price": final.price,
-        "insider_mean_final_value": fmean(insiders) if insiders else None,
-        "control_mean_final_value": fmean(controls) if controls else None,
-        "price_volatility": stdev(returns) if len(returns) >= 2 else None,
-        "copy_rate": copy_rate(rounds),
-        "price_adjustment_rounds": adjustment_rounds(prices, event_round),
-        "max_drawdown": drawdown,
-        "drawdown_peak_settlement": peak,
-        "drawdown_trough_settlement": trough,
-        "news_round_return": news_return,
-        "invalid_rate": sum(not row["valid"] for group in rounds for row in group) / (
-            len(rounds) * len(first)
-        ),
-        "prices": prices,
-        "agents": agents,
-    }
-
-
-def summarize_run(run_dir: Path) -> dict:
-    """Return JSON-ready metrics and details for each complete episode in a saved run."""
-    run_dir = Path(run_dir)
-    run = read_run_metadata(run_dir)
-    scenario_id = run["scenario_id"]
-    data = run.get("scenario")
-    if data is None:
-        if not re.fullmatch(r"[a-zA-Z0-9_-]+", scenario_id):
-            raise ValueError("Invalid run scenario ID.")
-        data = scenario(scenario_id)
-    workbench = run.get("kind") == "exploratory-workbench"
-    n_rounds = run["config"]["n_rounds"] if workbench else data["n_rounds"]
-    n_agents = len(run["agents"]) if workbench else run["config"]["n_agents"]
-    expected_rounds = list(range(n_rounds))
-    expected_agents = list(range(n_agents))
-    episodes = defaultdict(lambda: defaultdict(list))
+def load_episodes(run_dir: Path) -> list[Episode]:
+    """Turn rounds.jsonl into one Episode per seed."""
+    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     with (run_dir / "rounds.jsonl").open(encoding="utf-8") as file:
-        for line in file:
-            row = json.loads(line)
-            episodes[row["episode"]][row["round"]].append(row)
+        log = pd.DataFrame(map(json.loads, file))
+    episodes = []
+    for number, rows in log.groupby("episode"):
+        # 1. One table per column: rounds down, agents across.
+        table = {
+            name: rows.pivot(index="round", columns="agent", values=name).to_numpy()
+            for name in ("price", "cash", "units", "executed_action", "valid", "insider")
+        }
+        if table["price"].shape != (
+            load_scenario(run["scenario_id"])["n_rounds"], run["config"]["n_agents"],
+        ) or pd.isna(table["price"]).any():
+            raise ValueError(f"Episode {number} in {run_dir} is incomplete.")
 
-    results = []
-    for episode, by_round in sorted(episodes.items()):
-        if sorted(by_round) != expected_rounds:
-            continue
-        rounds = [sorted(by_round[index], key=itemgetter("agent")) for index in expected_rounds]
-        if not expected_agents or any(
-            [row["agent"] for row in group] != expected_agents for group in rounds
-        ):
-            continue
-        results.append(summarize_episode(episode, rounds, run, data))
+        # 2. The log stores states before settlement, so settle the last round once more.
+        prices, orders = table["price"][:, 0], table["executed_action"]
+        last = MarketState(len(prices) - 1, prices[-1], list(prices), [
+            Portfolio(cash, units)
+            for cash, units in zip(table["cash"][-1], table["units"][-1], strict=True)
+        ])
+        end, _ = settle(last, list(orders[-1]), run["config"]["market"]["impact"])
+        episodes.append(Episode(
+            seed=run["seeds"][number],
+            insiders=table["insider"][0].astype(bool),
+            prices=np.array(end.price_history),
+            cash=np.vstack([table["cash"], [p.cash for p in end.portfolios]]),
+            units=np.vstack([table["units"], [p.units for p in end.portfolios]]),
+            orders=orders,
+            valid=table["valid"].astype(bool),
+        ))
+    return episodes
 
-    return {
-        "event_round": data.get("event_round"),
-        "episodes": results,
-        "expected_episodes": run.get("episodes", 1),
+
+def find_runs(folders: list[str], seeds: list[int]) -> pd.DataFrame:
+    """List saved LLM runs with the given seeds: event, model, size, share and folder."""
+    models = load_config("models")["models"]
+    rows = []
+    for folder in folders:
+        for path in sorted((outputs_dir() / folder).rglob("run.json")):
+            run = json.loads(path.read_text(encoding="utf-8"))
+            if run["kind"] != "episode-run" or run["seeds"] != seeds:
+                continue
+            served = run["model_ids"]["control"].rsplit("/", 1)[-1]
+            rows.append({
+                "event": run["scenario_id"],
+                "model": next(m for m, c in models.items() if served.startswith(c["prefix"])),
+                "n_agents": run["config"]["n_agents"],
+                "share": run["insider_share"],
+                "run_id": path.parent.relative_to(outputs_dir()).as_posix(),
+            })
+    return pd.DataFrame(rows).sort_values(["event", "model", "n_agents", "share"])
+
+
+# ---------- measures of one episode ----------
+
+
+def order_rate(episode: Episode, seats: np.ndarray, order: str, before_round: int) -> float:
+    """How often these seats placed this order before the news, in percent."""
+    return 100 * float((episode.orders[:before_round, seats] == order).mean())
+
+
+def volatility(prices: np.ndarray) -> float:
+    """Standard deviation of round-to-round log returns, in percent."""
+    return 100 * float(np.diff(np.log(prices)).std(ddof=1))
+
+
+def max_drawdown(prices: np.ndarray) -> float:
+    """Largest fall from an earlier peak, in percent."""
+    peaks = np.maximum.accumulate(prices)
+    return 100 * float(((peaks - prices) / peaks).max())
+
+
+def copy_rate(episode: Episode) -> float | None:
+    """How often controls repeat what most insiders did one round earlier, in percent."""
+    same = total = 0
+    for before, now in zip(episode.orders[:-1], episode.orders[1:], strict=True):
+        insider_orders = before[episode.insiders]
+        if len(insider_orders) == 0:
+            return None
+        order, count = Counter(insider_orders).most_common(1)[0]
+        if 2 * count > len(insider_orders):  # only when insiders have a clear majority
+            same += (now[~episode.insiders] == order).sum()
+            total += (~episode.insiders).sum()
+    return 100 * float(same / total) if total else None
+
+
+# ---------- comparing insider shares ----------
+
+
+def compare_shares(runs: pd.DataFrame, target: str, event_round: int) -> pd.DataFrame:
+    """One row per share and seed, each compared with the same seed at 0% insiders.
+
+    `runs` holds one model, one event and one market size.
+    """
+    by_share = {
+        run["share"]: (run["run_id"], load_episodes(outputs_dir() / run["run_id"]))
+        for run in runs.to_dict("records")
     }
+    rows = []
+    for share, (run_id, episodes) in sorted(by_share.items()):
+        for number, episode in enumerate(episodes):
+            baseline = by_share[0][1][number]
 
+            # 1. Compare the same seats: those that stay controls at every share.
+            always_control = ~np.any([eps[number].insiders for _, eps in by_share.values()], axis=0)
+            rate = order_rate(episode, always_control, target, event_round)
+            base_rate = order_rate(baseline, always_control, target, event_round)
 
-def episode_table(run_dir: Path):
-    """Build the C1 pandas DataFrame with one row per complete episode."""
-    from pandas import DataFrame
-
-    return DataFrame(summarize_run(run_dir)["episodes"], columns=EPISODE_COLUMNS)
+            # 2. Mean final portfolio of the controls and of the insiders.
+            control = episode.final_values[~episode.insiders].mean()
+            has_insiders = episode.insiders.any()
+            rows.append({
+                "share": share,
+                "seed": episode.seed,
+                "target_rate": rate,
+                "target_rate_change": rate - base_rate,
+                "control_value": control,
+                "control_value_change": control - baseline.final_values.mean(),
+                "insider_value": (
+                    episode.final_values[episode.insiders].mean() if has_insiders else None
+                ),
+                "final_price": episode.prices[-1],
+                "volatility": volatility(episode.prices),
+                "max_drawdown": max_drawdown(episode.prices),
+                "copy_rate": copy_rate(episode),
+                "invalid_rate": 100 * (~episode.valid).mean(),
+                "run_id": run_id,
+            })
+    return pd.DataFrame(rows)
