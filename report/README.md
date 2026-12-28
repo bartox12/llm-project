@@ -1,36 +1,15 @@
-# Report
+# Plan of the report
 
-The final deliverables are a 6–9 page report in the NeurIPS 2026 template and a poster using
-the same figures. The [experiment protocol](../docs/EXPERIMENTS.md) is the source for the method.
+6-9 pages in the NeurIPS 2026 template, and a poster with the same figures. Figures are saved by the
+notebooks in [`experiments/results/figures/`](../experiments/results/figures).
 
-1. **Question.** Does an event learned by some agents affect the portfolios of other agents
-   as the share of informed agents grows?
-2. **Related work.** [Zhang and Stadie](https://arxiv.org/abs/2608.02985) motivate the matched
-   control for planted knowledge. [Allen-Zhu and Li](https://arxiv.org/abs/2309.14316) motivate
-   testing recall separately from use. [Fu, Xu and Ren](https://arxiv.org/abs/2609.30940)
-   motivate measuring outcomes in interacting markets. [Bikhchandani et al.](https://doi.org/10.1086/261849)
-   give a reason to consider copying and herding when reading the aggregate-order ablation.
-3. **Setup.** Agents share a base model and prompt. Matched LoRA adapters differ in training text.
-   The [B5 probe](../docs/probe.md) checks recall and decisions before the news. The
-   [C3 pilot](../tasks/C3.md) measures synchronization, price swings and runtime.
-4. **Main result.** Plot the mean final portfolios of control agents against insider share.
-   Compare the smooth and segmented fits, following the [C2 method](../tasks/C2.md).
-   Report a breakpoint interval if selected by the method.
-5. **Ablations and limits.** Show what changes when agents see only aggregate orders and when
-   orders cannot move the price. Discuss the scope of one instrument, one base model,
-   related events and the tested price rule.
-
-Generate figures from saved run outputs with scripts. Describe pilot numbers and synthetic
-calibration as such. Fill in the main comparison and ablations from [A5](../tasks/A5.md).
-
-## Corporate extension
-
-[Bio-Techne and DraftKings](../tasks/B1.md#corporate-events--13-december-2026) give one
-acquisition and one guidance revision, each tested with matched Qwen and Bielik adapters.
-The [B5 results](../docs/probe.md#corporate-events-on-qwen-and-bielik--13-december-2026)
-and [paired market pilot](../tasks/C3.md#corporate-market-pilot) give measurements of
-scored recall, the presence of future facts in pre-announcement replies, and the orders
-actually executed. In DraftKings, Bielik sometimes stated the future revenue guidance
-while generating a buy or an invalid reply. In Bio-Techne, the market response to
-replacing five seats depended strongly on the base model. The number of episodes and
-the B5 results limit the claims about information-driven market responses and the critical share.
+| Section | What to say | Where to take it from |
+|---|---|---|
+| 1. Question | Does knowledge of a few agents change the others, and is there a critical share? | [README](../README.md) |
+| 2. Related work | [Zhang and Stadie](https://arxiv.org/abs/2608.02985): a control for planted knowledge. [Allen-Zhu and Li](https://arxiv.org/abs/2309.14316): knowing and using are different. [Fu, Xu and Ren](https://arxiv.org/abs/2609.30940): measure whole markets. [Bikhchandani et al.](https://doi.org/10.1086/261849): why people copy each other | the papers |
+| 3. Setup | Market, agents, insiders and controls, events | [METHOD](../docs/METHOD.md), [notebook 1](../notebooks/1-market.ipynb), `events.png` |
+| 4. Knowledge | 0 of 6 pass. Knowing is not using | [notebook 2](../notebooks/2-knowledge.ipynb), `e1_quiz.png`, `e1_decisions.png` |
+| 5. Insider share | One case reacts, already to one insider. Too few seeds for a critical share | [notebook 3](../notebooks/3-insider-share.ipynb), `e2_portfolio.png`, `e2_orders.png` |
+| 6. Market size | The same at 10, 15 and 20 agents | [notebook 4](../notebooks/4-market-size.ipynb), `e3_market_size.png` |
+| 7. One order | A visible order is enough, without any insider | [notebook 5](../notebooks/5-one-order.ipynb), `e4_first_buys.png`, `e4_one_order.png` |
+| 8. Limits | 3 seeds, weak insiders, one result that did not repeat, E4 designed after E2 | [README](../README.md#what-to-be-careful-about), [RESULTS](../docs/RESULTS.md) |
