@@ -1,0 +1,13 @@
+event,setting,readable,misspelled action,no decision,cut or not closed
+brent-2026-04-08,as in the experiments,29,19.0,1.0,1.0
+brent-2026-04-08,temperature 0.2,21,29.0,0.0,0.0
+brent-2026-04-08,longer replies (240 tokens),28,20.0,1.0,1.0
+brent-2026-04-08,forced answer format,50,0.0,0.0,0.0
+tech-2026-06-25,as in the experiments,39,2.0,5.0,4.0
+tech-2026-06-25,temperature 0.2,42,0.0,0.0,8.0
+tech-2026-06-25,longer replies (240 tokens),42,1.0,3.0,4.0
+tech-2026-06-25,forced answer format,49,0.0,0.0,1.0
+dkng-2026-11-06,as in the experiments,18,14.0,12.0,6.0
+dkng-2026-11-06,temperature 0.2,30,11.0,0.0,9.0
+dkng-2026-11-06,longer replies (240 tokens),21,16.0,12.0,1.0
+dkng-2026-11-06,forced answer format,41,0.0,0.0,9.0
