@@ -1,5 +1,5 @@
 [project]
-name = "llm-project"
+name = "small-llm-insider-market"
 version = "0.1.0"
 description = "Can a few agents who know the future change a market of LLM traders?"
 readme = "README.md"
